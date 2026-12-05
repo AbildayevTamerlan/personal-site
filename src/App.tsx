@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
-import { isLang, isPage, resolveLang } from './i18n'
+import { isLang, resolveLang } from './i18n'
+import { redirectForInvalidLang } from './routing/resolve'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { SnowProvider } from './lib/SnowProvider'
 import { Layout } from './components/Layout'
@@ -22,8 +23,7 @@ function RootRedirect() {
 function LangRoute() {
   const { lang, '*': rest = '' } = useParams()
   if (!isLang(lang)) {
-    const page = isPage(lang) ? lang : rest
-    return <Navigate to={`/${resolveLang()}/${page}`} replace />
+    return <Navigate to={redirectForInvalidLang(lang, rest, resolveLang())} replace />
   }
   return (
     <LanguageProvider lang={lang}>

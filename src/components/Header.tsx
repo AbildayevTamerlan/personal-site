@@ -4,6 +4,7 @@ import { Menu, Pause, Play, Snowflake, X } from 'lucide-react'
 import { dictionaries, LANGS, type MessageKey } from '../i18n'
 import { useI18n } from '../i18n/context'
 import { useSnow } from '../lib/motion'
+import { samePageIn } from '../routing/resolve'
 
 const NAV: { to: string; key: MessageKey }[] = [
   { to: '', key: 'nav.home' },
@@ -60,7 +61,6 @@ function MainNav({ vertical = false, onNavigate }: { vertical?: boolean; onNavig
 function LanguageSwitch() {
   const { lang, t } = useI18n()
   const { pathname } = useLocation()
-  const rest = pathname.split('/').slice(2).join('/')
   return (
     <nav aria-label={t('lang.label')}>
       <ul className="flex rounded-xl bg-night/70 p-0.5 ring-1 ring-ice/15">
@@ -69,7 +69,7 @@ function LanguageSwitch() {
           return (
             <li key={l}>
               <Link
-                to={`/${l}/${rest}`}
+                to={samePageIn(l, pathname)}
                 lang={l}
                 hrefLang={l}
                 aria-label={dictionaries[l][`lang.${l}`]}
