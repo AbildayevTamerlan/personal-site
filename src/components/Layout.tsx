@@ -43,7 +43,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </main>
         <Footer />
-        <div aria-hidden="true" className="h-[calc(var(--scene-h)*0.8)] shrink-0" />
+        <div aria-hidden="true" className="h-[var(--scene-h)] shrink-0" />
       </div>
     </NavCountContext.Provider>
   )

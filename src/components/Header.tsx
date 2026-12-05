@@ -109,18 +109,18 @@ function SnowToggle() {
 export function Header() {
   const { lang, t } = useI18n()
   const location = useLocation()
-  const [open, setOpen] = useState(false)
+  // The menu stays open only on the page where it was opened, so navigation closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === location.pathname
+  const setOpen = (next: boolean) => setOpenOn(next ? location.pathname : null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
-
-  // Close the mobile menu after navigation.
-  useEffect(() => setOpen(false), [location.pathname])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setOpen(false)
+        setOpenOn(null)
         buttonRef.current?.focus()
       }
     }
@@ -130,7 +130,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-ice/10 bg-surface/75 backdrop-blur-md backdrop-saturate-150">
-      <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 sm:px-6">
+      <div className="page-wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
         <Link
           to={`/${lang}/`}
           className="flex min-h-11 items-center gap-3 rounded-xl pr-2 text-snow"
@@ -153,7 +153,7 @@ export function Header() {
             aria-expanded={open}
             aria-controls={panelId}
             aria-label={open ? t('menu.close') : t('menu.open')}
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpen(!open)}
             className="inline-flex size-11 items-center justify-center rounded-xl text-snow ring-1 ring-ice/15 hover:bg-night/70 md:hidden"
           >
             {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
@@ -161,7 +161,7 @@ export function Header() {
         </div>
       </div>
 
-      <div id={panelId} hidden={!open} className="border-t border-ice/10 px-4 pt-2 pb-4 md:hidden">
+      <div id={panelId} hidden={!open} className="page-wrap border-t border-ice/10 pt-2 pb-4 md:hidden">
         <MainNav vertical onNavigate={() => setOpen(false)} />
       </div>
     </header>

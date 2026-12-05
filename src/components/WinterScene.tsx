@@ -93,8 +93,15 @@ function Mountains() {
       preserveAspectRatio="xMidYMax slice"
       focusable="false"
     >
-      <path d={ridgePath(BACK)} fill="var(--color-ridge-back)" />
-      <g fill="#dbe8f5" opacity="0.32">
+      <path
+        d={ridgePath(BACK)}
+        fill="var(--color-ridge-back)"
+        stroke="#9cd3f5"
+        strokeOpacity="0.16"
+        strokeWidth="1.2"
+        vectorEffect="non-scaling-stroke"
+      />
+      <g fill="#dbe8f5" opacity="0.42">
         {snowCaps(BACK).map((d) => (
           <path key={d} d={d} />
         ))}
@@ -225,7 +232,7 @@ export function WinterScene() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(120%_50%_at_50%_100%,#1b3061_0%,rgba(27,48,97,0.35)_38%,transparent_70%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(110%_42%_at_50%_100%,#22407c_0%,rgba(34,64,124,0.4)_40%,transparent_72%)]"
       />
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[var(--scene-h)]">
         <Mountains />

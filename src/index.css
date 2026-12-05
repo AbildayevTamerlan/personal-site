@@ -36,11 +36,11 @@
   --color-muted: #b8c4d6;
   --color-ice: #9cd3f5;
   --color-amber: #f5b544;
-  --color-ridge-back: #12213f;
-  --color-ridge-mid: #0d1a33;
-  --color-ridge-front: #081226;
+  --color-ridge-back: #0f1d3a;
+  --color-ridge-mid: #0a1530;
+  --color-ridge-front: #060e21;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --scene-h: clamp(110px, 17vw, 240px);
+  --scene-h: clamp(92px, 16vw, 230px);
 }
 
 @layer base {
@@ -82,7 +82,7 @@
   .page-wrap {
     margin-inline: auto;
     width: 100%;
-    max-width: 72rem;
+    max-width: 80rem;
     padding-inline: 1.25rem;
   }
   @media (min-width: 640px) {

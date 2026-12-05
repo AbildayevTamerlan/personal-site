@@ -33,7 +33,7 @@ export function StatusBadge({ status, label }: { status: Status; label: string }
     status === 'planned' ? 'border-muted/30 text-muted' : 'border-amber/35 bg-amber/[0.07] text-amber'
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-2.5 py-0.5 text-[0.8rem] leading-6 font-medium ${tone}`}
+      className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-2.5 py-0.5 text-[0.8rem] leading-6 font-medium ${tone}`}
     >
       <WindowMark status={status} />
       {label}

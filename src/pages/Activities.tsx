@@ -45,7 +45,7 @@ export default function Activities() {
         <h2 id="achievements" className="section-title">
           {t('act.achievements.h2')}
         </h2>
-        <div className="card mt-5 p-6 sm:p-8">
+        <div className="card mt-5 max-w-3xl p-6 sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
             <Medal aria-hidden="true" className="size-10 shrink-0 text-amber" strokeWidth={1.5} />
             <p className="max-w-[56ch] text-[1.12rem] leading-relaxed text-snow">{t('act.achievements.football')}</p>
@@ -70,7 +70,7 @@ export default function Activities() {
         <h2 id="extra" className="section-title">
           {t('act.extra.h2')}
         </h2>
-        <div className="card mt-5 flex items-start gap-4 p-6">
+        <div className="card mt-5 flex max-w-3xl items-start gap-4 p-6">
           <ShieldHalf aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-ice" strokeWidth={1.6} />
           <p className="text-snow">{t('act.extra.military')}</p>
         </div>

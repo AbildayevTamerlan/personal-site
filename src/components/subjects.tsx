@@ -105,9 +105,9 @@ export function SubjectGroup({ group, items }: { group: Group; items: Subject[] 
   const headingId = useId()
   return (
     <section aria-labelledby={headingId} className="mt-12 first:mt-0">
-      <h2 id={headingId} className="section-title flex items-baseline gap-3">
+      <h2 id={headingId} className="section-title">
         {t(`group.${group}`)}
-        <span className="text-base font-medium text-muted tabular-nums">{items.length}</span>
+        <span className="ml-2.5 align-[0.12em] text-base font-medium text-muted tabular-nums">{items.length}</span>
       </h2>
       <ul className="mt-5 grid gap-3 md:grid-cols-2">
         {items.map((s) => (
