@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Menu, Pause, Snowflake, X } from 'lucide-react'
+import { Menu, Pause, Play, Snowflake, X } from 'lucide-react'
 import { dictionaries, LANGS, type MessageKey } from '../i18n'
 import { useI18n } from '../i18n/LanguageProvider'
 import { useSnow } from '../lib/motion'
@@ -39,10 +39,10 @@ function MainNav({ vertical = false, onNavigate }: { vertical?: boolean; onNavig
               onClick={onNavigate}
               className={({ isActive }) =>
                 [
-                  'relative inline-flex min-h-11 items-center rounded-lg px-3 text-[0.95rem] font-medium transition-colors',
+                  'relative inline-flex min-h-11 items-center rounded-lg px-3 text-[0.95rem] font-medium transition-colors xl:px-2 xl:text-[0.92rem]',
                   vertical ? 'w-full text-lg' : '',
                   isActive
-                    ? 'text-snow after:absolute after:bottom-1.5 after:left-3 after:h-0.5 after:w-[calc(100%-1.5rem)] after:rounded-full after:bg-amber'
+                    ? 'text-snow after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-amber xl:after:inset-x-2'
                     : 'text-muted hover:text-snow',
                   vertical && isActive ? 'after:hidden border-l-2 border-amber bg-night/60 rounded-l-none' : '',
                 ].join(' ')
@@ -92,16 +92,21 @@ function SnowToggle() {
   const { t } = useI18n()
   const { enabled, toggle } = useSnow()
   const label = enabled ? t('snow.pause') : t('snow.start')
-  const Icon = enabled ? Pause : Snowflake
+  const State = enabled ? Pause : Play
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={label}
       title={label}
-      className="inline-flex size-11 items-center justify-center rounded-xl text-ice ring-1 ring-ice/15 transition-colors hover:bg-night/70 hover:text-snow"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-xl px-2.5 ring-1 ring-ice/15 transition-colors hover:bg-night/70 lg:px-3.5"
     >
-      <Icon aria-hidden="true" className="size-5" strokeWidth={1.8} />
+      <span aria-hidden="true" className="relative inline-flex">
+        <Snowflake className={`size-5 ${enabled ? 'text-ice' : 'text-muted'}`} strokeWidth={1.8} />
+        <span className="absolute -right-1.5 -bottom-1.5 grid size-3.5 place-items-center rounded-full bg-amber text-night">
+          <State className="size-2" strokeWidth={3} fill="currentColor" />
+        </span>
+      </span>
+      <span className="text-[0.9rem] font-medium whitespace-nowrap text-snow max-lg:sr-only">{label}</span>
     </button>
   )
 }
@@ -130,7 +135,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-ice/10 bg-surface/75 backdrop-blur-md backdrop-saturate-150">
-      <div className="page-wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
+      <div className="page-wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 xl:gap-x-3">
         <Link
           to={`/${lang}/`}
           className="flex min-h-11 items-center gap-3 rounded-xl pr-2 text-snow"
@@ -140,7 +145,7 @@ export function Header() {
           <span className="hidden text-[1.02rem] font-semibold tracking-[-0.01em] sm:inline">{t('site.name')}</span>
         </Link>
 
-        <div className="order-last hidden w-full border-t border-ice/10 pt-1 md:block xl:order-none xl:ml-4 xl:w-auto xl:flex-1 xl:border-t-0 xl:pt-0">
+        <div className="order-last hidden w-full border-t border-ice/10 pt-1 md:block xl:order-none xl:ml-1 xl:w-auto xl:flex-1 xl:border-t-0 xl:pt-0">
           <MainNav />
         </div>
 

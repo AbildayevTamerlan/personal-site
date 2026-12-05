@@ -6,7 +6,7 @@ import { ExternalLink } from './ExternalLink'
 export function Footer() {
   const { lang, t } = useI18n()
   return (
-    <footer className="border-t border-ice/10 bg-night/40">
+    <footer className="border-t border-ice/10 bg-night/90 backdrop-blur-sm">
       <div className="page-wrap flex flex-col gap-3 py-6 text-[0.95rem] text-muted sm:flex-row sm:items-center sm:justify-between">
         <ul className="flex flex-wrap gap-x-6 gap-y-1">
           <li>

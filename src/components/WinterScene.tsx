@@ -1,48 +1,61 @@
 import { useEffect, useRef } from 'react'
 import { useSnow } from '../lib/motion'
 
-/* ---------- Trans-Ili Alatau silhouette (original drawing, viewBox 1600 × 300) ---------- */
+/* ---------- Trans-Ili Alatau silhouette (original drawing, viewBox 2400 × 400) ----------
+   The drawing is wider than any screen and is scaled by its height ("slice"), so the peaks are
+   never cropped: wide screens see more of the range, phones see the central massif. */
 
 type Pt = [number, number]
 
+const W = 2400
+const H = 400
+
+/** Distant moonlit range with a dominant massif (in the spirit of Talgar) right of centre. */
 const BACK: Pt[] = [
-  [0, 150], [60, 138], [110, 120], [150, 128], [205, 92], [240, 104], [285, 72], [320, 86], [360, 64],
-  [395, 80], [440, 58], [470, 74], [520, 96], [570, 82], [620, 100], [680, 76], [720, 88], [770, 52],
-  [800, 66], [840, 42], [870, 60], [910, 78], [960, 70], [1010, 92], [1060, 74], [1100, 86], [1150, 58],
-  [1185, 72], [1230, 48], [1270, 66], [1320, 90], [1380, 80], [1430, 102], [1490, 96], [1540, 118], [1600, 112],
+  [0, 250], [70, 232], [120, 240], [190, 200], [240, 214], [300, 176], [345, 190], [400, 150], [440, 168],
+  [500, 132], [545, 152], [600, 120], [640, 140], [700, 168], [760, 150], [810, 172], [870, 134], [910, 150],
+  [970, 104], [1010, 124], [1060, 92], [1100, 112], [1150, 78], [1185, 96], [1230, 64], [1270, 84],
+  [1320, 46], [1350, 58], [1385, 36], [1420, 64], [1470, 88], [1510, 72], [1560, 98], [1610, 118],
+  [1660, 96], [1700, 116], [1760, 140], [1810, 124], [1860, 150], [1920, 136], [1970, 166], [2030, 150],
+  [2090, 180], [2150, 168], [2210, 196], [2270, 186], [2340, 214], [2400, 206],
 ]
 
+/** Nearer foothills, darker, no snow. */
 const MID: Pt[] = [
-  [0, 196], [70, 180], [130, 194], [190, 166], [250, 182], [320, 156], [380, 176], [450, 162], [520, 186],
-  [600, 170], [660, 184], [740, 160], [810, 178], [880, 168], [960, 190], [1040, 172], [1110, 186],
-  [1190, 158], [1260, 176], [1340, 166], [1420, 188], [1500, 174], [1600, 188],
+  [0, 300], [80, 282], [150, 294], [230, 262], [300, 278], [380, 250], [450, 270], [530, 244], [600, 266],
+  [680, 238], [750, 258], [830, 230], [900, 252], [980, 226], [1050, 248], [1130, 218], [1200, 242],
+  [1280, 222], [1350, 246], [1430, 214], [1500, 238], [1580, 224], [1660, 250], [1740, 228], [1820, 254],
+  [1900, 236], [1980, 262], [2060, 244], [2140, 270], [2220, 252], [2300, 276], [2400, 262],
 ]
 
-const ridgePath = (pts: Pt[]) => `M0 300 L${pts.map(([x, y]) => `${x} ${y}`).join(' L')} L1600 300 Z`
+const ridgePath = (pts: Pt[]) => `M0 ${H} L${pts.map(([x, y]) => `${x} ${y}`).join(' L')} L${W} ${H} Z`
 
-/** Snow caps for every back-ridge peak higher than y = 76: a jagged band down both slopes. */
+/** Snow caps on every peak above y = 150; higher peaks carry deeper snow with a jagged lower edge. */
 function snowCaps(pts: Pt[]): string[] {
   const caps: string[] = []
   for (let i = 1; i < pts.length - 1; i++) {
     const [px, py] = pts[i]
     const [lx, ly] = pts[i - 1]
     const [rx, ry] = pts[i + 1]
-    if (py > 76 || py > ly || py > ry) continue
-    const depth = 0.42
-    const l: Pt = [px + (lx - px) * depth, py + (ly - py) * depth]
-    const r: Pt = [px + (rx - px) * depth, py + (ry - py) * depth]
-    const midY = (l[1] + r[1]) / 2
-    caps.push(
-      `M${px} ${py} L${r[0].toFixed(1)} ${r[1].toFixed(1)} L${(px + (r[0] - px) * 0.55).toFixed(1)} ${(midY - 1).toFixed(1)} ` +
-        `L${(px + 2).toFixed(1)} ${(midY + 3).toFixed(1)} L${(px - (px - l[0]) * 0.4).toFixed(1)} ${(midY - 2).toFixed(1)} ` +
-        `L${l[0].toFixed(1)} ${l[1].toFixed(1)} Z`,
-    )
+    if (py > 150 || py > ly || py > ry) continue
+    const depth = 0.34 + ((150 - py) / 150) * 0.36
+    const at = (x0: number, y0: number, t: number): Pt => [px + (x0 - px) * t, py + (y0 - py) * t]
+    const l = at(lx, ly, depth)
+    const r = at(rx, ry, depth)
+    // Jagged lower edge: five points between the two slope ends, alternately higher and lower.
+    const edge: Pt[] = [0.2, 0.4, 0.6, 0.8].map((f, k) => {
+      const x = r[0] + (l[0] - r[0]) * f
+      const y = r[1] + (l[1] - r[1]) * f + (k % 2 === 0 ? -6 : 5) * (depth / 0.7)
+      return [x, y]
+    })
+    const pts2 = [[px, py], r, ...edge, l] as Pt[]
+    caps.push(`M${pts2.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')} Z`)
   }
   return caps
 }
 
 const FRONT =
-  'M0 300 L0 238 Q120 224 240 233 T480 231 T720 238 T960 229 T1200 237 T1440 231 T1600 235 L1600 300 Z'
+  'M0 400 L0 330 Q150 312 300 324 T600 320 T900 330 T1200 318 T1500 328 T1800 320 T2100 330 T2400 324 L2400 400 Z'
 
 /* Deterministic pseudo-random city lights at the foot of the mountains. */
 function mulberry32(seed: number) {
@@ -65,11 +78,11 @@ interface Light {
 
 const LIGHTS: Light[] = (() => {
   const rand = mulberry32(126)
-  const rows = [250, 259, 268, 278, 289]
+  const rows = [342, 354, 366, 379, 392]
   const lights: Light[] = []
   for (const [i, rowY] of rows.entries()) {
     let x = rand() * 30
-    while (x < 1600) {
+    while (x < W) {
       // Denser towards the lower rows, like a city spreading below the foothills.
       x += 14 + rand() * (70 - i * 11)
       if (rand() < 0.18) continue
@@ -89,24 +102,37 @@ function Mountains() {
   return (
     <svg
       className="absolute inset-0 h-full w-full"
-      viewBox="0 0 1600 300"
+      viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="xMidYMax slice"
       focusable="false"
     >
+      <defs>
+        <linearGradient id="ridge-moonlit" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.05" stopColor="#2c4a7a" />
+          <stop offset="0.6" stopColor="var(--color-ridge-back)" />
+        </linearGradient>
+      </defs>
       <path
         d={ridgePath(BACK)}
-        fill="var(--color-ridge-back)"
-        stroke="#9cd3f5"
-        strokeOpacity="0.16"
-        strokeWidth="1.2"
+        fill="url(#ridge-moonlit)"
+        stroke="#cfe3f7"
+        strokeOpacity="0.32"
+        strokeWidth="1.3"
         vectorEffect="non-scaling-stroke"
       />
-      <g fill="#dbe8f5" opacity="0.42">
+      <g fill="#e8f0f9" opacity="0.86">
         {snowCaps(BACK).map((d) => (
           <path key={d} d={d} />
         ))}
       </g>
-      <path d={ridgePath(MID)} fill="var(--color-ridge-mid)" />
+      <path
+        d={ridgePath(MID)}
+        fill="var(--color-ridge-mid)"
+        stroke="#9cd3f5"
+        strokeOpacity="0.14"
+        strokeWidth="1"
+        vectorEffect="non-scaling-stroke"
+      />
       <path d={FRONT} fill="var(--color-ridge-front)" />
       <g fill="#f5b544">
         {LIGHTS.map((l, i) => (
@@ -115,8 +141,8 @@ function Mountains() {
             x={l.x.toFixed(1)}
             y={l.y.toFixed(1)}
             width={l.w.toFixed(1)}
-            height="2.6"
-            rx="0.6"
+            height="3"
+            rx="0.7"
             opacity={l.o.toFixed(2)}
             className={l.twinkle ? `light-twinkle light-delay-${l.twinkle}` : undefined}
           />
@@ -226,14 +252,60 @@ function SnowCanvas({ active }: { active: boolean }) {
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] h-full w-full" />
 }
 
+/* ---------- Moon: original drawing, decorative ---------- */
+
+function Moon() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 200 200" className="moon">
+      <defs>
+        <radialGradient id="moon-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.38" stopColor="#dbe7f6" stopOpacity="0.34" />
+          <stop offset="0.55" stopColor="#c6d8ef" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#c6d8ef" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="moon-face" cx="0.36" cy="0.32" r="0.8">
+          <stop offset="0" stopColor="#fdfaf1" />
+          <stop offset="0.55" stopColor="#efeadc" />
+          <stop offset="1" stopColor="#cfd6e1" />
+        </radialGradient>
+        <radialGradient id="moon-shade" cx="0.78" cy="0.8" r="0.7">
+          <stop offset="0" stopColor="#0b1630" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#0b1630" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id="moon-disc">
+          <circle cx="100" cy="100" r="40" />
+        </clipPath>
+      </defs>
+      <circle cx="100" cy="100" r="100" fill="url(#moon-glow)" />
+      <circle cx="100" cy="100" r="40" fill="url(#moon-face)" />
+      <g clipPath="url(#moon-disc)">
+        <g fill="#b9c3d1" opacity="0.38">
+          <ellipse cx="86" cy="86" rx="11" ry="8" />
+          <ellipse cx="111" cy="80" rx="7" ry="5.5" />
+          <ellipse cx="104" cy="106" rx="13" ry="9" />
+          <ellipse cx="80" cy="110" rx="6" ry="5" />
+          <ellipse cx="122" cy="98" rx="4.5" ry="4" />
+        </g>
+        <g fill="none" stroke="#aab5c5" strokeOpacity="0.5" strokeWidth="0.9">
+          <circle cx="94" cy="126" r="3.2" />
+          <circle cx="120" cy="118" r="2.2" />
+          <circle cx="76" cy="94" r="1.8" />
+        </g>
+        <circle cx="100" cy="100" r="40" fill="url(#moon-shade)" />
+      </g>
+    </svg>
+  )
+}
+
 export function WinterScene() {
   const { enabled } = useSnow()
   return (
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(110%_42%_at_50%_100%,#22407c_0%,rgba(34,64,124,0.4)_40%,transparent_72%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(90%_22%_at_50%_100%,rgba(245,181,68,0.10)_0%,rgba(34,64,124,0.30)_45%,transparent_100%)]"
       />
+      <Moon />
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[var(--scene-h)]">
         <Mountains />
       </div>
