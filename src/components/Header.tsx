@@ -72,13 +72,14 @@ function LanguageSwitch() {
                 to={samePageIn(l, pathname)}
                 lang={l}
                 hrefLang={l}
-                aria-label={dictionaries[l][`lang.${l}`]}
                 aria-current={active ? 'true' : undefined}
                 className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] px-2 text-sm font-semibold transition-colors ${
                   active ? 'bg-amber text-night' : 'text-muted hover:text-snow'
                 }`}
               >
-                {dictionaries[l][`lang.${l}.short`]}
+                {/* Visible short form, full name for assistive tech; the short form starts the full name. */}
+                <span aria-hidden="true">{dictionaries[l][`lang.${l}.short`]}</span>
+                <span className="sr-only">{dictionaries[l][`lang.${l}`]}</span>
               </Link>
             </li>
           )
@@ -139,10 +140,10 @@ export function Header() {
         <Link
           to={`/${lang}/`}
           className="flex min-h-11 items-center gap-3 rounded-xl pr-2 text-snow"
-          aria-label={t('site.name')}
         >
           <Monogram />
-          <span className="hidden text-[1.02rem] font-semibold tracking-[-0.01em] sm:inline">{t('site.name')}</span>
+          {/* Name is the link text; on phones it is read but not shown, next to the monogram. */}
+          <span className="sr-only text-[1.02rem] font-semibold tracking-[-0.01em] sm:not-sr-only">{t('site.name')}</span>
         </Link>
 
         <div className="order-last hidden w-full border-t border-ice/10 pt-1 md:block xl:order-none xl:ml-1 xl:w-auto xl:flex-1 xl:border-t-0 xl:pt-0">
