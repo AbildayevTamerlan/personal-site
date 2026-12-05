@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { LINKS, readNavState } from '../lib/navigation'
 import { PageHeading } from '../components/PageHeading'
 import { ExternalLink } from '../components/ExternalLink'

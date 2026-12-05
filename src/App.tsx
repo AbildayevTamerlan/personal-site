@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { isLang, isPage, resolveLang } from './i18n'
 import { LanguageProvider } from './i18n/LanguageProvider'
-import { SnowProvider } from './lib/motion'
+import { SnowProvider } from './lib/SnowProvider'
 import { Layout } from './components/Layout'
 
 const Home = lazy(() => import('./pages/Home'))

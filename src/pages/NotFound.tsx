@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { PageHeading } from '../components/PageHeading'
 
 export default function NotFound() {

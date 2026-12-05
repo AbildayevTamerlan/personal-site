@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useI18n } from '../i18n/LanguageProvider'
+import { useI18n } from '../i18n/context'
 import { LINKS } from '../lib/navigation'
 import { ExternalLink } from './ExternalLink'
 

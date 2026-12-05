@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ExternalLink as ExternalIcon } from 'lucide-react'
-import { useI18n } from '../i18n/LanguageProvider'
+import { useI18n } from '../i18n/context'
 
 /** External link: new tab, no opener, a hidden "(opens in a new tab)" and a decorative icon. */
 export function ExternalLink({

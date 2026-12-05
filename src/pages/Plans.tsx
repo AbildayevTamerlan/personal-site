@@ -1,6 +1,6 @@
 import type { MessageKey } from '../i18n'
 import type { Status } from '../data/subjects'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { PageHeading } from '../components/PageHeading'
 import { WindowMark } from '../components/Status'
 

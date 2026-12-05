@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, Pause, Play, Snowflake, X } from 'lucide-react'
 import { dictionaries, LANGS, type MessageKey } from '../i18n'
-import { useI18n } from '../i18n/LanguageProvider'
+import { useI18n } from '../i18n/context'
 import { useSnow } from '../lib/motion'
 
 const NAV: { to: string; key: MessageKey }[] = [

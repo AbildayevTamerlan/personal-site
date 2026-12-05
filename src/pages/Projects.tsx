@@ -1,7 +1,7 @@
 import { Bot, Hammer } from 'lucide-react'
 import type { MessageKey } from '../i18n'
 import type { Status } from '../data/subjects'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { LINKS } from '../lib/navigation'
 import { PageHeading } from '../components/PageHeading'
 import { StatusBadge } from '../components/Status'

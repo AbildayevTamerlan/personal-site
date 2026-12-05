@@ -1,6 +1,6 @@
 import { Medal, ShieldHalf } from 'lucide-react'
 import type { MessageKey } from '../i18n'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { PageHeading } from '../components/PageHeading'
 
 const HOBBIES: MessageKey[] = [

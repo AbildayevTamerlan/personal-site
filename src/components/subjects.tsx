@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { Group, Status, Subject } from '../data/subjects'
-import { useI18n } from '../i18n/LanguageProvider'
+import { useI18n } from '../i18n/context'
 import { StatusBadge } from './Status'
 
 export type Filter = 'all' | Status

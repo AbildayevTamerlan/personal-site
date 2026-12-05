@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { GROUPS, STATUSES, subjects } from '../data/subjects'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { PageHeading } from '../components/PageHeading'
 import { StatusFilter, SubjectGroup, type Filter } from '../components/subjects'
 

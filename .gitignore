@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Never commit work-in-progress patches, release archives or secrets
+*.patch
+*.diff
+*.bundle
+*.zip
+.env
+.env.*
+
+# Test output
+test-results
+playwright-report
+coverage

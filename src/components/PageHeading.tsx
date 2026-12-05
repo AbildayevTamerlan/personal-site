@@ -8,12 +8,13 @@ export function PageHeading({ children, className = 'page-title' }: { children: 
   const navCount = useNavCount()
   const location = useLocation()
 
+  // Skip when the navigation asked for a specific section (e.g. the footer Privacy link).
+  const toSection = Boolean(readNavState(location.state).scrollTo)
+
   useEffect(() => {
-    if (navCount === 0 || readNavState(location.state).scrollTo) return
+    if (navCount === 0 || toSection) return
     ref.current?.focus({ preventScroll: true })
-    // Only navigation should move focus, not unrelated re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navCount])
+  }, [navCount, toSection])
 
   return (
     <h1 ref={ref} tabIndex={-1} className={`${className} scroll-mt-28 outline-none`}>

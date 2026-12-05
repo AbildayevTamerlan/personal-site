@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { GraduationCap, Languages, School, ShieldHalf } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useI18n, usePageMeta } from '../i18n/LanguageProvider'
+import { useI18n, usePageMeta } from '../i18n/context'
 import { PageHeading } from '../components/PageHeading'
 
 function EduCard({
