@@ -11,6 +11,7 @@ const STEPS = [
   ['build', 'vite production build', ['npx', 'vite', 'build']],
   ['size', 'T-23 every dist file < 1 MB', ['node', 'scripts/check-size.mjs']],
   ['dist', 'T-25 CSP and asset policy', ['node', 'scripts/check-dist.mjs']],
+  ['licences', 'T-33 third-party-licenses.txt up to date', ['node', 'scripts/gen-licenses.mjs', '--check']],
   ['e2e', 'T-05..T-22 browser, a11y, URL tests', ['npx', 'playwright', 'test']],
 ]
 

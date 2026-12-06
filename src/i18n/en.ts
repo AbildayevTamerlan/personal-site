@@ -134,6 +134,7 @@ export const en = {
   "privacy.p1": "This site has no forms, analytics or ads and does not ask for any personal data. Fonts and icons load from this site, not from other services.",
   "privacy.p2": "Your browser keeps two settings for this site in local storage: your language and whether snow is on. You can delete them at any time in your browser settings.",
   "privacy.p3": "The hosting provider, InfinityFree, sets its own security cookie (__test) to block bots and may keep technical logs such as IP addresses. Its own privacy policy covers that data.",
+  "privacy.licenses": "Licences of the third-party components used on this site",
 } as const satisfies Record<string, string>
 
 export type MessageKey = keyof typeof en

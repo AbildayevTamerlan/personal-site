@@ -50,6 +50,11 @@ export default function Contact() {
           <p>{t('privacy.p1')}</p>
           <p>{t('privacy.p2')}</p>
           <p>{t('privacy.p3')}</p>
+          <p>
+            <a href="./third-party-licenses.txt" className="link">
+              {t('privacy.licenses')}
+            </a>
+          </p>
         </div>
       </section>
     </>

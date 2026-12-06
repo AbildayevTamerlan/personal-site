@@ -231,6 +231,23 @@ test.describe('T-14 Privacy statement and footer Privacy link (AC-12)', () => {
   }
 })
 
+test.describe('T-33 Third-party licences are shipped and linked from the privacy section (review-3)', () => {
+  for (const lang of LANGS) {
+    test(`link and file — ${lang}`, async ({ page, request }) => {
+      await open(page, lang, 'contact')
+      const link = page.locator('section[aria-labelledby="privacy"]').getByRole('link', { name: d[lang]['privacy.licenses'] })
+      await expect(link).toHaveAttribute('href', './third-party-licenses.txt')
+      const res = await request.get(new URL('third-party-licenses.txt', page.url()).href)
+      expect(res.status()).toBe(200)
+      const text = await res.text()
+      for (const needle of ['react 19.', 'react-router 7.', 'lucide-react', 'ISC License', 'SIL OPEN FONT LICENSE', 'MIT License']) {
+        expect(text).toContain(needle)
+      }
+      expect(/[\u0080-\uffff]/.test(text)).toBe(false) // ASCII only: safe without a charset header
+    })
+  }
+})
+
 test.describe('T-15 Keyboard use: skip link, visible focus, mobile menu (AC-13)', () => {
   test('skip link is the first stop and moves focus to main', async ({ page }) => {
     await open(page, 'en')
