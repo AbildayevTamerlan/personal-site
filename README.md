@@ -123,8 +123,8 @@ file manager may hide dot-files, so check that it arrived in `htdocs/`.
 
 **Rolling back .htaccess:** if after uploading the site returns **HTTP 500**, redirects in a loop
 ("too many redirects"), or the file disappears, open the file manager, delete `htdocs/.htaccess`
-(show hidden files if needed) and reload the site: it works without the file (only the redirect and
-the four headers and the `index.html` cache rule are lost). Record what happened in `docs/review-iteration2.md` (item 4).
+(show hidden files if needed) and reload the site: it works without the file (only the redirect, the
+four headers and the `index.html` cache rule are lost). Record what happened in `docs/review-iteration2.md` (item 4).
 `npm run check` (T-34) guarantees the file only ever contains these approved lines.
 
 ## Known limitations
@@ -136,13 +136,24 @@ the four headers and the `index.html` cache rule are lost). Record what happened
   so every check of the deployed site (headers, Lighthouse, cross-browser) is manual.
 - **Browser coverage:** automated tests (local and CI) run in Chromium only. Firefox (Gecko) and
   Safari (WebKit) are covered by the owner's manual checks on the deployed site (NFR-08 in
-  docs/traceability.md); v0.1.1 was checked that way, v0.2.0 still needs the re-check.
+  docs/traceability.md); v0.1.1 was checked in both, deployed v0.2.0 in Zen Browser (headers and
+  redirect). The owner's final checks are done on the deployed v1.0.0.
 - **Performance is measured by hand:** Lighthouse runs manually in Chrome DevTools on the deployed
   site (automated budget rejected in review item 7); scores are recorded in docs/traceability.md.
-- **`.htaccess` is untested on the real server:** no Apache is available in development; the
-  redirect and headers must be verified on the live site, and the file deleted if the host rejects
-  it (see "Rolling back .htaccess").
-- **CI** (`.github/workflows/check.yml`) is validated as YAML but has not yet run on GitHub.
+- **`.htaccess` on the real server:** the redirect and the four headers were verified by the owner on
+  the deployed v0.2.0 (2026-12-06). The `index.html` cache rule (v1.0.0) was tested only on a local
+  Apache 2.4.58; whether InfinityFree's proxy (`Server: openresty`) passes it on must be checked after
+  the deploy. If the host rejects the file, delete it (see "Rolling back .htaccess").
+- **The host's own caching:** InfinityFree adds `Cache-Control: max-age=2592000` (30 days) and
+  `Expires` to every file. Hashed `assets/` files are safe (new names on every change);
+  `index.html` gets `no-cache` from `.htaccess`. The host's other files (e.g. `third-party-licenses.txt`)
+  may be served from a visitor's cache for up to 30 days after an update.
+- **CI** (`.github/workflows/check.yml`): run #1 on commit `85ef2b6` passed on GitHub (owner,
+  2026-12-06); Chromium only.
+- **Short viewports** (height below about 672 px, or 542 px on phones: landscape phones, desktop
+  windows with DevTools open) show no mountain ridges, only a low strip of city lights, so ridges
+  never cover the Home hero text. The switch uses a CSS container query (Chrome/Edge 105+,
+  Safari 16+, Firefox 110+); older browsers always get the lights strip.
 - **Meta tags are set by JavaScript**, so crawlers that do not run JavaScript only see the English
   defaults in `index.html`.
 - **CSP via `<meta>`:** the full policy is a meta tag (the dev server runs without it, because hot

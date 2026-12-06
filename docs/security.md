@@ -9,7 +9,7 @@ here with the control and the check that proves it. Requirements: NFR-04 (privac
 - InfinityFree issues SSL automatically for free subdomains (since May 2025); no certificate
   management is needed. Use the bare subdomain: SSL does not cover a `www.` prefix.
 - HTTPS is verified by hand after each deploy (see the checklist below), because the host's bot
-  check blocks automated tools.
+  check blocks automated tools. Last verified: 2026-12-06, deployed v0.2.0 (see "Live checks").
 
 ## Content-Security-Policy and page policies
 
@@ -118,6 +118,16 @@ Restore = `git clone site-vX.bundle`, `npm ci`, `npm run check`, upload the matc
 - File limits: 1 MB per HTML/JS file, 10 MB per other file, about 30,000 files (enforced by T-23).
 - Server headers: only the small `.htaccess` set above. The host adds its own caching headers
   (`Cache-Control: max-age=2592000, public, proxy-revalidate`, `Expires` +30 days) to every file.
+
+## Live checks (recorded)
+
+| Date | Version | Who, browser | What was verified | Result |
+| --- | --- | --- | --- | --- |
+| 2026-12-06 | v0.2.0 deployed on InfinityFree | Owner, Zen Browser (Gecko) | `.htaccess` accepted: site loads, no HTTP 500; `http://` redirects to `https://`; the document response has `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`; `Server: openresty` | Pass |
+| 2026-12-06 | v0.2.0 deployed | Owner, Zen Browser (Gecko) | Caching: the host itself adds `Cache-Control: max-age=2592000, public, proxy-revalidate` and `Expires` (+30 days) to `index.html` | Finding: risk of a stale `index.html` after a redeploy; v1.0.0 adds `Cache-Control: no-cache` for `index.html` (review item 4, revisited) |
+| 2026-12-06 | commit `85ef2b6` (v0.2.0 + docs) | Owner, GitHub Actions | Workflow "check", run #1 on `main`: `npm ci`, Chromium, `npm run check`, `npm run audit` | Pass, 2 min 38 s |
+| — | v1.0.0 local build | Claude, local Apache 2.4.58 (not the host) | `dist/` served with `AllowOverride All`: `/` and `/index.html` get `Cache-Control: no-cache` and the four headers; an `assets/` file and `third-party-licenses.txt` get no `Cache-Control` from the file; plain HTTP gets 301 to HTTPS | Pass (local only) |
+| — | v1.0.0 deployed | Owner | Manual checklist below, including the `index.html` `Cache-Control` | Done by the owner on the deployed v1.0.0 — results in the report |
 
 ## Deployed-site checks (manual)
 
