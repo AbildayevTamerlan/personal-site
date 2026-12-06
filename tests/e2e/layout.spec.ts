@@ -147,3 +147,29 @@ test.describe('T-29 No text halo on amber buttons (D-2)', () => {
     }
   }
 })
+
+/** Alpha of each element's computed background colour (1 = solid, 0 = transparent). */
+const alphas = (locator: import('@playwright/test').Locator) =>
+  locator.evaluateAll((els) =>
+    els.map((el) => {
+      const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/)
+      const parts = m ? m[1].split(/[\s,/]+/).filter(Boolean) : []
+      return parts.length === 4 ? parseFloat(parts[3]) : parts.length === 3 ? 1 : 0
+    }),
+  )
+
+/** T-30 (D-3) Buttons and chips that sit directly on the landscape have a solid background. */
+test.describe('T-30 Solid backgrounds on the language buttons and chips (D-3)', () => {
+  for (const lang of LANGS) {
+    test(`Home language buttons and Activities chips — ${lang}`, async ({ page }) => {
+      await open(page, lang)
+      const buttons = page.locator('section[aria-labelledby="lang-heading"] a')
+      await expect(buttons).toHaveCount(3)
+      expect(await alphas(buttons)).toEqual([1, 1, 1])
+      await open(page, lang, 'activities')
+      const chips = page.locator('section[aria-labelledby="hobbies"] li')
+      await expect(chips).toHaveCount(4)
+      expect(await alphas(chips)).toEqual([1, 1, 1, 1])
+    })
+  }
+})

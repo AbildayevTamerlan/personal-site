@@ -33,7 +33,7 @@ export default function Activities() {
           {HOBBIES.map((k) => (
             <li
               key={k}
-              className="rounded-full border border-ice/20 bg-surface/80 px-4 py-2 text-[1.02rem] font-medium text-snow"
+              className="rounded-full border border-ice/20 bg-surface px-4 py-2 text-[1.02rem] font-medium text-snow"
             >
               {t(k)}
             </li>
