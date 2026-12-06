@@ -14,6 +14,12 @@ export function useReducedMotion(): boolean {
   return reduced
 }
 
+/** True when the browser asks to save data (Save-Data / data saver). Not all browsers expose it. */
+export function prefersSaveData(): boolean {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  return connection?.saveData === true
+}
+
 export type SnowPref = 'on' | 'off'
 export const SNOW_KEY = 'site.snow'
 

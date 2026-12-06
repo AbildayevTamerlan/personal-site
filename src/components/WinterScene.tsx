@@ -164,6 +164,22 @@ interface Flake {
   alpha: number
 }
 
+/** About 30 drawn frames per second, whatever the display refresh rate (60–120 Hz). */
+const FRAME_MS = 1000 / 30
+
+/** Fewer flakes on small screens: phones get half the work of a desktop. */
+const flakeCount = (width: number) => (width < 640 ? 28 : width < 1024 ? 42 : 60)
+
+const newFlake = (width: number, height: number): Flake => ({
+  x: Math.random() * width,
+  y: Math.random() * height,
+  r: 0.8 + Math.random() * 2.2,
+  speed: 0.35 + Math.random() * 0.85,
+  phase: Math.random() * Math.PI * 2,
+  sway: 0.25 + Math.random() * 0.55,
+  alpha: 0.35 + Math.random() * 0.5,
+})
+
 function SnowCanvas({ active }: { active: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -188,20 +204,20 @@ function SnowCanvas({ active }: { active: boolean }) {
       return
     }
 
-    const flakes: Flake[] = Array.from({ length: 60 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.8 + Math.random() * 2.2,
-      speed: 0.35 + Math.random() * 0.85,
-      phase: Math.random() * Math.PI * 2,
-      sway: 0.25 + Math.random() * 0.55,
-      alpha: 0.35 + Math.random() * 0.5,
-    }))
+    const flakes: Flake[] = Array.from({ length: flakeCount(width) }, () => newFlake(width, height))
+    const fitFlakes = () => {
+      const target = flakeCount(width)
+      while (flakes.length < target) flakes.push(newFlake(width, height))
+      flakes.length = target
+    }
 
     let raf = 0
     let last = performance.now()
     const frame = (now: number) => {
-      const dt = Math.min(50, now - last) / 16.67
+      raf = requestAnimationFrame(frame)
+      if (now - last < FRAME_MS - 1) return // skip display frames between 30 fps draws
+      // Movement is scaled by elapsed time, so the snow falls at the same speed at any frame rate.
+      const dt = Math.min(100, now - last) / 16.67
       last = now
       ctx.clearRect(0, 0, width, height)
       for (const f of flakes) {
@@ -219,7 +235,6 @@ function SnowCanvas({ active }: { active: boolean }) {
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
         ctx.fill()
       }
-      raf = requestAnimationFrame(frame)
     }
     ctx.fillStyle = '#f4f8fc'
 
@@ -235,6 +250,7 @@ function SnowCanvas({ active }: { active: boolean }) {
     const onVisibility = () => (document.hidden ? stop() : start())
     const onResize = () => {
       resize()
+      fitFlakes()
       ctx.fillStyle = '#f4f8fc'
     }
 
