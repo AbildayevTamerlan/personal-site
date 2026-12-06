@@ -41,9 +41,11 @@ Other policies:
   minimal set of HTTP headers on Apache: `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and `Content-Security-Policy:
   frame-ancestors 'none'`, plus an HTTP→HTTPS redirect that reads `X-Forwarded-Proto` (SSL ends in
-  front of Apache on InfinityFree). No caching or other rules. Headers sit in `<IfModule>` blocks so
+  front of Apache on InfinityFree). Since v1.0.0 it also sends `Cache-Control: no-cache` for
+  `index.html` only (the host caches every file for 30 days; a stale `index.html` would point to
+  deleted assets after a redeploy). No other rules. Headers sit in `<IfModule>` blocks so
   a missing module is skipped, not an error. **T-34** fails the check if the file is missing, over
-  10 KB or contains any other directive. These headers can only be verified on the live site
+  10 KB, contains any other directive, or lacks the `index.html` rule. These headers can only be verified on the live site
   (manual checklist below); the README explains how to roll the file back.
 - The dev server (`npm run dev`) runs without the CSP because hot reload needs inline styles.
 
@@ -114,7 +116,8 @@ Restore = `git clone site-vX.bundle`, `npm ci`, `npm run check`, upload the matc
   All automated tests therefore run against the local production build; **checks of the deployed
   site are manual.**
 - File limits: 1 MB per HTML/JS file, 10 MB per other file, about 30,000 files (enforced by T-23).
-- No server-side headers are configured; see the meta-CSP limits above.
+- Server headers: only the small `.htaccess` set above. The host adds its own caching headers
+  (`Cache-Control: max-age=2592000, public, proxy-revalidate`, `Expires` +30 days) to every file.
 
 ## Deployed-site checks (manual)
 
@@ -124,6 +127,8 @@ After each upload, in a normal browser (desktop and phone):
 - [ ] DevTools → Network → the document response shows `X-Content-Type-Options: nosniff`,
       `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`.
       If the site shows HTTP 500 instead, delete `htdocs/.htaccess` (README) and record it.
+- [ ] The `index.html` (document) response shows `Cache-Control: no-cache` (it may appear next to the
+      host's own value; `no-cache` still forces revalidation).
 - [ ] `#/kk/`, `#/ru/`, `#/en/` and one deep link (e.g. `#/kk/subjects`) open the right page.
 - [ ] DevTools → Network: every request goes to the site's own host; no third-party requests.
 - [ ] DevTools → Console: no CSP violations or errors.

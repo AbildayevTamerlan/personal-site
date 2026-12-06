@@ -116,14 +116,15 @@ Keep the zip and a git bundle of each release as backups (see docs/security.md).
 ### The `.htaccess` file and rolling it back
 
 `dist/` contains a small `.htaccess` (from `public/.htaccess`) with only: an HTTP→HTTPS redirect,
-`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and
-`Content-Security-Policy: frame-ancestors 'none'`. It is a hidden file: the zip includes it, but the
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`,
+`Content-Security-Policy: frame-ancestors 'none'`, and `Cache-Control: no-cache` for `index.html`
+(so visitors get the new page after a redeploy; the host caches files for 30 days). It is a hidden file: the zip includes it, but the
 file manager may hide dot-files, so check that it arrived in `htdocs/`.
 
 **Rolling back .htaccess:** if after uploading the site returns **HTTP 500**, redirects in a loop
 ("too many redirects"), or the file disappears, open the file manager, delete `htdocs/.htaccess`
 (show hidden files if needed) and reload the site: it works without the file (only the redirect and
-the four headers are lost). Record what happened in `docs/review-iteration2.md` (item 4).
+the four headers and the `index.html` cache rule are lost). Record what happened in `docs/review-iteration2.md` (item 4).
 `npm run check` (T-34) guarantees the file only ever contains these approved lines.
 
 ## Known limitations

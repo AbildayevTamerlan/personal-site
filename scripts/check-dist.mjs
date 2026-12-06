@@ -50,7 +50,8 @@ for (const file of walk(DIST).filter((f) => /\.(html|js|css|svg)$/.test(f))) {
 }
 for (const host of hosts.keys()) if (!ALLOWED_HOSTS.has(host)) problems.push(`external host in bundle: ${host}`)
 
-// T-34 .htaccess (review-4): present, small, and only the approved minimal directives.
+// T-34 .htaccess (review-4, revisited in v1.0.0): present, small, only the approved directives,
+// and index.html (only) sent with Cache-Control: no-cache.
 const HTACCESS = join(DIST, '.htaccess')
 const ALLOWED_LINES = [
   /^<IfModule mod_(rewrite|headers)\.c>$/,
@@ -63,6 +64,9 @@ const ALLOWED_LINES = [
   /^Header always set Referrer-Policy "no-referrer"$/,
   /^Header always set X-Frame-Options "DENY"$/,
   /^Header always set Content-Security-Policy "frame-ancestors 'none'"$/,
+  /^<FilesMatch "\^index\\\.html\$">$/,
+  /^<\/FilesMatch>$/,
+  /^Header always set Cache-Control "no-cache"$/,
 ]
 const REQUIRED_HEADERS = ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Content-Security-Policy']
 let htaccess = ''
@@ -79,6 +83,14 @@ if (htaccess) {
   }
   for (const h of REQUIRED_HEADERS) if (!htaccess.includes(`Header always set ${h} `)) problems.push(`T-34: .htaccess missing ${h}`)
   if (!htaccess.includes('RewriteRule')) problems.push('T-34: .htaccess missing the HTTPS redirect')
+  // index.html must not be cached without revalidation (host default is 30 days), and the rule
+  // must apply to index.html only: exactly one FilesMatch block, holding exactly that header.
+  const fm = htaccess.match(/<FilesMatch "\^index\\\.html\$">\s*\n\s*Header always set Cache-Control "no-cache"\s*\n\s*<\/FilesMatch>/g)
+  if (!fm || fm.length !== 1) problems.push('T-34: .htaccess needs exactly one <FilesMatch "^index\\.html$"> block with Cache-Control "no-cache"')
+  if (directives.filter((l) => l.startsWith('Header always set Cache-Control')).length !== 1)
+    problems.push('T-34: Cache-Control may only be set once, for index.html')
+  if (directives.filter((l) => l.startsWith('<FilesMatch')).length !== directives.filter((l) => l === '</FilesMatch>').length)
+    problems.push('T-34: unbalanced <FilesMatch> blocks')
   const opens = directives.filter((l) => l.startsWith('<IfModule')).length
   if (opens !== directives.filter((l) => l === '</IfModule>').length) problems.push('T-34: unbalanced <IfModule> blocks')
 }
@@ -90,4 +102,4 @@ if (problems.length) {
   process.exit(1)
 }
 console.log('T-25 PASS: CSP complete, no inline script/style, all assets local, no unexpected hosts')
-console.log('T-34 PASS: .htaccess present, under 10 KB, only the approved minimal directives')
+console.log('T-34 PASS: .htaccess present, under 10 KB, only the approved directives, index.html no-cache')

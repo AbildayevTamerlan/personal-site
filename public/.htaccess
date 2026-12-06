@@ -1,5 +1,6 @@
-# Minimal security settings for InfinityFree (Apache). Review decision 4, iteration 2.
-# Deliberately small: no caching rules and nothing else the host might not support.
+# Minimal security settings for InfinityFree (Apache). Review decision 4, iteration 2;
+# revisited in v1.0.0 for index.html caching (live evidence, see docs/review-iteration2.md).
+# Deliberately small: one caching rule (index.html only) and nothing else.
 # If the live site returns HTTP 500 or redirects in a loop after uploading, delete this
 # file from htdocs/ (README: "Rolling back .htaccess"). The site works without it.
 
@@ -20,4 +21,14 @@
   Header always set Referrer-Policy "no-referrer"
   Header always set X-Frame-Options "DENY"
   Header always set Content-Security-Policy "frame-ancestors 'none'"
+</IfModule>
+
+# 3. index.html must be revalidated on every visit. The host adds "Cache-Control: max-age=2592000"
+#    (30 days) to every file; after a redeploy a cached index.html would point to hashed assets that
+#    no longer exist (blank page). "no-cache" keeps the copy but asks the server before using it.
+#    Hashed files in assets/ keep the host's caching: their names change whenever they change.
+<IfModule mod_headers.c>
+  <FilesMatch "^index\.html$">
+    Header always set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
