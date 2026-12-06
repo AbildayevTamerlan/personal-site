@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, Pause, Play, Snowflake, X } from 'lucide-react'
 import { dictionaries, LANGS, type MessageKey } from '../i18n'
@@ -31,7 +31,7 @@ function MainNav({ vertical = false, onNavigate }: { vertical?: boolean; onNavig
   const { lang, t } = useI18n()
   return (
     <nav aria-label={t('nav.label')}>
-      <ul className={vertical ? 'flex flex-col gap-1' : 'flex flex-wrap items-center gap-x-1'}>
+      <ul className={vertical ? 'flex flex-col gap-1' : 'flex w-max flex-nowrap items-center gap-x-1'}>
         {NAV.map(({ to, key }) => (
           <li key={key}>
             <NavLink
@@ -40,7 +40,7 @@ function MainNav({ vertical = false, onNavigate }: { vertical?: boolean; onNavig
               onClick={onNavigate}
               className={({ isActive }) =>
                 [
-                  'relative inline-flex min-h-11 items-center rounded-lg px-3 text-[0.95rem] font-medium transition-colors xl:px-2 xl:text-[0.92rem]',
+                  'relative inline-flex min-h-11 items-center rounded-lg px-3 text-[0.95rem] font-medium whitespace-nowrap transition-colors xl:px-2 xl:text-[0.92rem]',
                   vertical ? 'w-full text-lg' : '',
                   isActive
                     ? 'text-snow after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-amber xl:after:inset-x-2'
@@ -122,6 +122,36 @@ export function Header() {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
 
+  // D-1: one row only when the logo, the full menu and the controls really fit; otherwise the menu
+  // gets its own row. Measured (not a fixed breakpoint) because the needed width depends on the
+  // language, the font rendering and the zoom level. The menu itself never wraps.
+  const rowRef = useRef<HTMLDivElement>(null)
+  const logoRef = useRef<HTMLAnchorElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  const controlsRef = useRef<HTMLDivElement>(null)
+  const [oneRow, setOneRow] = useState(false)
+
+  useLayoutEffect(() => {
+    const row = rowRef.current
+    const logo = logoRef.current
+    const list = navRef.current?.querySelector('ul')
+    const controls = controlsRef.current
+    if (!row || !logo || !list || !controls) return
+    const measure = () => {
+      if (!window.matchMedia('(min-width: 768px)').matches) return setOneRow(false)
+      const style = getComputedStyle(row)
+      const available = row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const gaps = 2 * (parseFloat(style.columnGap) || 0) + 4
+      const needed = logo.offsetWidth + list.getBoundingClientRect().width + controls.offsetWidth + gaps
+      setOneRow(needed + 8 <= available) // 8 px slack for sub-pixel rounding
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const el of [row, logo, list, controls]) observer.observe(el)
+    document.fonts?.ready.then(measure)
+    return () => observer.disconnect()
+  }, [lang])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -135,9 +165,13 @@ export function Header() {
   }, [open])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ice/10 bg-surface/75 backdrop-blur-md backdrop-saturate-150">
-      <div className="page-wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 xl:gap-x-3">
+    <header
+      data-layout={oneRow ? 'one-row' : 'two-row'}
+      className="sticky top-0 z-30 border-b border-ice/10 bg-surface/75 backdrop-blur-md backdrop-saturate-150"
+    >
+      <div ref={rowRef} className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
         <Link
+          ref={logoRef}
           to={`/${lang}/`}
           className="flex min-h-11 items-center gap-3 rounded-xl pr-2 text-snow"
         >
@@ -146,11 +180,18 @@ export function Header() {
           <span className="sr-only text-[1.02rem] font-semibold tracking-[-0.01em] sm:not-sr-only">{t('site.name')}</span>
         </Link>
 
-        <div className="order-last hidden w-full border-t border-ice/10 pt-1 md:block xl:order-none xl:ml-1 xl:w-auto xl:flex-1 xl:border-t-0 xl:pt-0">
+        <div
+          ref={navRef}
+          className={
+            oneRow
+              ? 'hidden min-w-0 md:ml-1 md:block md:flex-1'
+              : 'order-last hidden w-full border-t border-ice/10 pt-1 md:block'
+          }
+        >
           <MainNav />
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div ref={controlsRef} className="ml-auto flex items-center gap-2">
           <LanguageSwitch />
           <SnowToggle />
           <button
