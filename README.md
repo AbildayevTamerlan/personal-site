@@ -47,6 +47,9 @@ npm run check          # the full quality gate — run before every commit
 | dist | `node scripts/check-dist.mjs` | T-25 |
 | e2e | `playwright test` (against the production build) | T-05..T-22 |
 
+On GitHub, `.github/workflows/check.yml` runs `npm ci`, installs Chromium, then `npm run check` and
+`npm run audit` on every push and pull request (Chromium only; no required approvals).
+
 Single steps are available as `npm run typecheck`, `lint`, `test:unit`, `test:i18n`, `test:e2e`,
 `check:size`, `check:secrets`, `check:dist` and `audit` (`npm audit --audit-level=high`).
 Test IDs map to acceptance criteria in [docs/traceability.md](docs/traceability.md).
@@ -69,7 +72,8 @@ src/
   data/subjects.ts         33 subjects copied from content/subjects.md
   routing/resolve.ts       validation of the only user input: the address
   lib/                     reduced motion and snow preference, navigation helpers, profile links
-scripts/                   check.mjs and the size, secret and dist-policy checks
+scripts/                   check.mjs, size/secret/dist-policy checks, licence-file generator
+.github/workflows/check.yml  CI: npm run check + npm audit on push and pull request
 tests/unit, tests/e2e      Vitest and Playwright tests (IDs T-01..T-25)
 docs/                      traceability.md, security.md, review notes
 ```
