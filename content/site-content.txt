@@ -1,0 +1,140 @@
+# Site text: the reviewed source of truth for src/i18n/{en,ru,kk}.ts.
+# Format: key | en | ru | kk  (one string per line; " | " separates the languages).
+# Change text here and in the dictionaries together; unit test T-26 fails if they differ.
+# Kazakh and Russian text must be reviewed by the owner before it is committed.
+
+site.name | Tamerlan Abildayev | Тамерлан Абильдаев | Тамерлан Абильдаев
+site.tagline | KBTU student · future backend developer | Студент КБТУ · будущий backend-разработчик | ҚБТУ студенті · болашақ backend-әзірлеуші
+nav.label | Main navigation | Основная навигация | Негізгі навигация
+nav.home | Home | Главная | Басты бет
+nav.education | Education | Образование | Білім
+nav.subjects | Subjects | Предметы | Пәндер
+nav.activities | Activities | Вне учёбы | Оқудан тыс
+nav.projects | Projects | Проекты | Жобалар
+nav.plans | Plans | Планы | Жоспарлар
+nav.contact | Contact | Контакты | Байланыс
+lang.label | Choose language | Выбор языка | Тілді таңдау
+lang.kk | Қазақша | Қазақша | Қазақша
+lang.kk.short | Қаз | Қаз | Қаз
+lang.ru | Русский | Русский | Русский
+lang.ru.short | Рус | Рус | Рус
+lang.en | English | English | English
+lang.en.short | Eng | Eng | Eng
+a11y.skip | Skip to content | Перейти к содержанию | Мазмұнға өту
+menu.open | Menu | Меню | Мәзір
+menu.close | Close menu | Закрыть меню | Мәзірді жабу
+snow.pause | Pause snow | Остановить снег | Қарды тоқтату
+snow.start | Start snow | Запустить снег | Қарды қосу
+link.newTab | (opens in a new tab) | (откроется в новой вкладке) | (жаңа қойындыда ашылады)
+footer.privacy | Privacy | Конфиденциальность | Құпиялылық
+footer.copyright | © 2026 Tamerlan Abildayev | © 2026 Тамерлан Абильдаев | © 2026 Тамерлан Абильдаев
+link.github | GitHub | GitHub | GitHub
+link.linkedin | LinkedIn | LinkedIn | LinkedIn
+noscript | This site needs JavaScript. Please turn it on. | Для работы сайта нужен JavaScript. Пожалуйста, включите его. | Сайт жұмыс істеуі үшін JavaScript қажет. Оны қосыңыз.
+notFound.h1 | Page not found | Страница не найдена | Бет табылмады
+notFound.text | There is no page at this address. | По этому адресу страницы нет. | Бұл мекенжайда бет жоқ.
+notFound.link | Go to Home | На главную | Басты бетке өту
+meta.home.title | Tamerlan Abildayev — KBTU student, future backend developer | Тамерлан Абильдаев — студент КБТУ, будущий backend-разработчик | Тамерлан Абильдаев — ҚБТУ студенті, болашақ backend-әзірлеуші
+meta.home.description | Personal website of Tamerlan Abildayev, a 3rd-year student of Computer technology and software at KBTU. | Личный сайт Тамерлана Абильдаева, студента 3 курса КБТУ по программе «Вычислительная техника и программное обеспечение». | Тамерлан Абильдаевтың жеке сайты: ҚБТУ, «Есептеу техникасы және бағдарламалық қамтамасыз ету» бағдарламасы, 3-курс.
+meta.education.title | Education — Tamerlan Abildayev | Образование — Тамерлан Абильдаев | Білім — Тамерлан Абильдаев
+meta.education.description | Studies at KBTU, Specialized Lyceum No. 126 and the military department at Satbayev University. | Учёба в КБТУ, специализированный лицей № 126 и военная кафедра Satbayev University. | ҚБТУ-дағы оқу, № 126 мамандандырылған лицей және Satbayev University әскери кафедрасы.
+meta.subjects.title | Subjects — Tamerlan Abildayev | Предметы — Тамерлан Абильдаев | Пәндер — Тамерлан Абильдаев
+meta.subjects.description | University subjects grouped by area, each marked completed, in progress or planned. | Университетские предметы по направлениям со статусом: пройден, в процессе или запланирован. | Университет пәндері бағыттар бойынша: аяқталған, оқылуда немесе жоспарланған.
+meta.activities.title | Activities — Tamerlan Abildayev | Вне учёбы — Тамерлан Абильдаев | Оқудан тыс — Тамерлан Абильдаев
+meta.activities.description | Hobbies, achievements and extracurricular activities. | Увлечения, достижения и внеучебная деятельность. | Қызығушылықтар, жетістіктер және оқудан тыс іс-әрекет.
+meta.projects.title | Projects and skills — Tamerlan Abildayev | Проекты и навыки — Тамерлан Абильдаев | Жобалар мен дағдылар — Тамерлан Абильдаев
+meta.projects.description | Two project tracks, current projects and programming skills. | Два направления проектов, текущие проекты и навыки программирования. | Жобалардың екі бағыты, ағымдағы жобалар және бағдарламалау дағдылары.
+meta.plans.title | Plans — Tamerlan Abildayev | Планы — Тамерлан Абильдаев | Жоспарлар — Тамерлан Абильдаев
+meta.plans.description | Career and study plans: backend development with Python, then Go, and a Master’s degree at KBTU. | Планы в карьере и учёбе: backend-разработка на Python, затем Go и магистратура в КБТУ. | Мансап пен оқу жоспарлары: Python тілінде backend әзірлеу, кейін Go және ҚБТУ-дағы магистратура.
+meta.contact.title | Contact — Tamerlan Abildayev | Контакты — Тамерлан Абильдаев | Байланыс — Тамерлан Абильдаев
+meta.contact.description | How to contact Tamerlan Abildayev, and how this site handles data. | Как связаться с Тамерланом Абильдаевым и как сайт обращается с данными. | Тамерлан Абильдаевпен қалай байланысуға болады және сайт деректерді қалай өңдейді.
+meta.notFound.title | Page not found — Tamerlan Abildayev | Страница не найдена — Тамерлан Абильдаев | Бет табылмады — Тамерлан Абильдаев
+home.h1 | Tamerlan Abildayev | Тамерлан Абильдаев | Тамерлан Абильдаев
+home.lead | 3rd-year student at the Kazakh-British Technical University (KBTU), program 6B06102 “Computer technology and software”. | Студент 3 курса Казахстанско-Британского технического университета (КБТУ), программа 6B06102 «Вычислительная техника и программное обеспечение». | Қазақстан-Британ техникалық университетінің (ҚБТУ) 3-курс студенті, 6B06102 «Есептеу техникасы және бағдарламалық қамтамасыз ету» бағдарламасы.
+home.direction | I am working towards a career as a backend developer, starting with Python. | Я иду к профессии backend-разработчика и начинаю с Python. | Мақсатым — backend-әзірлеуші болу, Python тілінен бастаймын.
+home.langHeading | Choose your language | Выберите язык | Тілді таңдаңыз
+home.sectionsHeading | On this site | На сайте | Сайтта
+home.cta.github | My GitHub | Мой GitHub | Менің GitHub парағым
+home.cta.linkedin | My LinkedIn | Мой LinkedIn | Менің LinkedIn парағым
+edu.h1 | Education | Образование | Білім
+edu.kbtu.title | Kazakh-British Technical University (KBTU) | Казахстанско-Британский технический университет (КБТУ) | Қазақстан-Британ техникалық университеті (ҚБТУ)
+edu.kbtu.text | Bachelor’s program 6B06102 “Computer technology and software”. Studying since 2024, now in the 3rd year. | Бакалавриат, программа 6B06102 «Вычислительная техника и программное обеспечение». Учусь с 2024 года, сейчас на 3 курсе. | Бакалавриат, 6B06102 «Есептеу техникасы және бағдарламалық қамтамасыз ету» бағдарламасы. 2024 жылдан бері оқимын, қазір 3-курстамын.
+edu.kbtu.link | See my subjects | Мои предметы | Менің пәндерім
+edu.military.title | Military department, Satbayev University | Военная кафедра, Satbayev University | Әскери кафедра, Satbayev University
+edu.military.text | ACCS cycle (Automated Command and Control Systems). 2nd year of training as a reserve lieutenant. | Цикл АСУВ (автоматизированные системы управления войсками). 2-й год подготовки лейтенанта запаса. | ӘБАЖ циклі (Әскерлерді басқарудың автоматтандырылған жүйелері). Запастағы лейтенант даярлаудың 2-жылы.
+edu.lyceum.title | Specialized Lyceum No. 126 | Специализированный лицей № 126 | № 126 мамандандырылған лицей
+edu.lyceum.text | Secondary education, completed before KBTU. | Среднее образование, окончил до поступления в КБТУ. | Орта білім, ҚБТУ-ға түскенге дейін бітірдім.
+edu.languages.title | Languages I speak | Языки, на которых я говорю | Мен сөйлейтін тілдер
+edu.languages.text | Kazakh, Russian, English | Казахский, русский, английский | Қазақ, орыс, ағылшын тілдері
+subjects.h1 | Subjects | Предметы | Пәндер
+subjects.intro | Subjects I have completed, am taking now or plan to take, grouped by area. Names are as in the KBTU student system. | Предметы, которые я прошёл, изучаю сейчас или планирую, по направлениям. Названия — как в студенческой системе КБТУ. | Аяқтаған, қазір оқып жүрген және жоспарлаған пәндерім, бағыттар бойынша. Атаулары ҚБТУ студенттік жүйесіндегідей берілген.
+subjects.filter.label | Show | Показать | Көрсету
+subjects.filter.all | All | Все | Барлығы
+status.completed | Completed | Пройден | Аяқталған
+status.inProgress | In progress | В процессе | Оқылуда
+status.planned | Planned | Запланирован | Жоспарланған
+subjects.count | Subjects shown: {n} | Показано предметов: {n} | Көрсетілген пәндер: {n}
+subjects.noCode | No code yet | Код пока не присвоен | Коды әлі берілмеген
+group.programming | Programming and software | Программирование и программное обеспечение | Бағдарламалау және бағдарламалық қамтамасыз ету
+group.systems | Computer systems, data and AI | Компьютерные системы, данные и ИИ | Компьютерлік жүйелер, деректер және ЖИ
+group.math | Mathematics, physics and engineering | Математика, физика и инженерия | Математика, физика және инженерия
+group.languages | Languages | Языки | Тілдер
+group.humanities | Humanities and physical education | Гуманитарные науки и физическая культура | Гуманитарлық ғылымдар және дене шынықтыру
+desc.CSCI1103 | First programming course: variables, control flow, functions, arrays and basic problem solving. | Первый курс программирования: переменные, управляющие конструкции, функции, массивы и основы решения задач. | Алғашқы бағдарламалау курсы: айнымалылар, басқару құрылымдары, функциялар, массивтер және есеп шығару негіздері.
+desc.CSCI1204 | Larger programs: working with libraries and files, project structure and debugging. | Более крупные программы: работа с библиотеками и файлами, структура проекта и отладка. | Көлемдірек бағдарламалар: кітапханалармен және файлдармен жұмыс, жоба құрылымы және қателерді түзету.
+desc.CSCI2106 | Classes, objects, inheritance, polymorphism and basic principles of program design. | Классы, объекты, наследование, полиморфизм и базовые принципы проектирования программ. | Кластар, объектілер, мұрагерлік, полиморфизм және бағдарламаны жобалаудың негізгі қағидалары.
+desc.CSCI2105 | Core data structures (lists, stacks, trees, hash tables, graphs), sorting and searching algorithms, and complexity analysis. | Основные структуры данных (списки, стеки, деревья, хеш-таблицы, графы), алгоритмы сортировки и поиска, анализ сложности. | Негізгі деректер құрылымдары (тізімдер, стектер, ағаштар, хэш-кестелер, графтар), сұрыптау мен іздеу алгоритмдері және күрделілікті талдау.
+desc.CSCI2104 | Relational data modelling, SQL queries, normalization and how applications store data. | Реляционное моделирование данных, SQL-запросы, нормализация и хранение данных в приложениях. | Реляциялық деректерді модельдеу, SQL сұраныстары, қалыпқа келтіру және қосымшалардың деректерді сақтауы.
+desc.INFT2205 | Building web pages and applications: HTML, CSS, JavaScript and server-side basics. | Создание веб-страниц и приложений: HTML, CSS, JavaScript и основы серверной части. | Веб-беттер мен қосымшалар жасау: HTML, CSS, JavaScript және серверлік бөлік негіздері.
+desc.CSCI2208 | Tools and practices of software development: version control, builds, testing and teamwork. | Инструменты и практики разработки ПО: контроль версий, сборка, тестирование и командная работа. | Бағдарламалық жабдықтаманы әзірлеу құралдары мен тәжірибелері: нұсқаларды басқару, құрастыру, тестілеу және командалық жұмыс.
+desc.CSCI3114 | Processes, threads, memory and file systems, and programming close to the operating system. | Процессы, потоки, память и файловые системы, программирование на уровне операционной системы. | Процестер, ағындар, жад және файлдық жүйелер, операциялық жүйе деңгейінде бағдарламалау.
+desc.CSCI3115 | How a computer works inside: data representation, the processor, the memory hierarchy and instruction execution. | Как устроен компьютер: представление данных, процессор, иерархия памяти и выполнение инструкций. | Компьютердің ішкі құрылысы: деректерді ұсыну, процессор, жад иерархиясы және нұсқауларды орындау.
+desc.CSCI3237 | Basic ideas of machine learning: training models on data and evaluating their quality. | Основные идеи машинного обучения: обучение моделей на данных и оценка их качества. | Машинамен оқытудың негізгі идеялары: деректер бойынша модельдерді үйрету және олардың сапасын бағалау.
+desc.CSCI1102 | Logic, sets, relations, combinatorics and graphs: the mathematical basis of computer science. | Логика, множества, отношения, комбинаторика и графы — математическая основа информатики. | Логика, жиындар, қатынастар, комбинаторика және графтар — информатиканың математикалық негізі.
+desc.MATH1203 | Vectors, matrices, systems of linear equations and their use in engineering. | Векторы, матрицы, системы линейных уравнений и их применение в инженерии. | Векторлар, матрицалар, сызықты теңдеулер жүйелері және олардың инженериядағы қолданылуы.
+desc.STAT2201 | Describing data, probability and drawing conclusions from samples. | Описание данных, вероятность и выводы по выборке. | Деректерді сипаттау, ықтималдық және іріктеме бойынша қорытынды жасау.
+act.h1 | Activities and interests | Вне учёбы | Оқудан тыс
+act.hobbies.h2 | Hobbies | Увлечения | Қызығушылықтарым
+act.hobbies.reading | Reading | Чтение | Кітап оқу
+act.hobbies.economics | Economics | Экономика | Экономика
+act.hobbies.manga | Manga and anime | Манга и аниме | Манга және аниме
+act.hobbies.chess | Chess | Шахматы | Шахмат
+act.achievements.h2 | Achievements | Достижения | Жетістіктер
+act.achievements.football | Football: 5 years as a teenager and 11 competition medals: 4 first places, 4 second places and 3 third places. | Футбол: 5 лет в подростковом возрасте и 11 медалей на соревнованиях: 4 первых места, 4 вторых и 3 третьих. | Футбол: жасөспірім кезімде 5 жыл ойнадым, жарыстарда 11 медаль алдым: 4 бірінші, 4 екінші және 3 үшінші орын.
+act.extra.h2 | Extracurricular | Внеучебная деятельность | Оқудан тыс іс-әрекет
+act.extra.military | Military training at Satbayev University (ACCS cycle). | Военная подготовка в Satbayev University (цикл АСУВ). | Satbayev University-де әскери даярлық (ӘБАЖ циклі).
+proj.h1 | Projects and skills | Проекты и навыки | Жобалар мен дағдылар
+proj.intro | I work on projects in two tracks. | Я веду проекты в двух направлениях. | Жобаларды екі бағытта жүргіземін.
+proj.track.self.title | Built fully by myself | Полностью своими руками | Толықтай өзім жасаймын
+proj.track.self.text | Projects I write entirely on my own to grow my programming skills. | Проекты, которые я пишу полностью сам, чтобы развивать навыки программирования. | Бағдарламалау дағдыларымды дамыту үшін толықтай өзім жазатын жобалар.
+proj.track.ai.title | AI-assisted | С помощью ИИ | ЖИ көмегімен
+proj.track.ai.text | Projects built with AI tools, so that I stay competitive as the industry changes. | Проекты, созданные с помощью ИИ-инструментов, чтобы оставаться конкурентоспособным в меняющейся индустрии. | Өзгеріп жатқан салада бәсекеге қабілетті болу үшін ЖИ құралдарымен жасалатын жобалар.
+proj.current.h2 | Current and planned projects | Текущие и запланированные проекты | Ағымдағы және жоспарланған жобалар
+proj.status.inProgress | In progress | В разработке | Әзірленуде
+proj.status.planned | Planned | Запланирован | Жоспарланған
+proj.tests.title | Subject test website | Сайт с тестами по предметам | Пәндер бойынша тест сайты
+proj.tests.text | A website with tests on university subjects. | Сайт с тестами по университетским предметам. | Университет пәндері бойынша тесттер сайты.
+proj.reader.title | Ebook reader with a book tracker | Приложение для чтения электронных книг с трекером | Кітап трекері бар электронды кітап оқу қосымшасы
+proj.reader.text | An app for reading ebooks that also tracks your books: shelves for Reading, Read and Planned, and reading-speed tracking. | Приложение для чтения электронных книг с учётом прочитанного: полки «Читаю», «Прочитано» и «В планах» и отслеживание скорости чтения. | Электронды кітаптарды оқуға арналған, кітаптарды есепке алатын қосымша: «Оқылуда», «Оқылды» және «Жоспарланған» сөрелері, сондай-ақ оқу жылдамдығын бақылау.
+proj.more | New projects will appear here when they are ready. | Новые проекты появятся здесь, когда будут готовы. | Жаңа жобалар дайын болғанда осында пайда болады.
+proj.skills.h2 | Skills | Навыки | Дағдылар
+proj.skills.python | Python (basic Django) | Python (базовый Django) | Python (Django негіздері)
+proj.skills.cpp | C++ | C++ | C++
+proj.skills.java | Java | Java | Java
+proj.skills.web | HTML/CSS | HTML/CSS | HTML/CSS
+proj.github | See my GitHub profile | Мой профиль на GitHub | GitHub профилім
+plans.h1 | Plans | Планы | Жоспарлар
+plans.intro | My goal is to become a backend developer. | Моя цель — стать backend-разработчиком. | Мақсатым — backend-әзірлеуші болу.
+plans.now | Now: building backend skills with Python. | Сейчас: развиваю backend-навыки на Python. | Қазір: Python тілінде backend дағдыларын дамытып жүрмін.
+plans.next | Next: after gaining experience, move to Go and grow into middle-level roles. | Дальше: набравшись опыта, перейти на Go и вырасти до уровня middle. | Кейін: тәжірибе жинаған соң Go тіліне көшіп, middle деңгейіне өсу.
+plans.study | Study: continue with a Master’s degree at KBTU. | Учёба: продолжить обучение в магистратуре КБТУ. | Оқу: ҚБТУ-да магистратурада оқуды жалғастыру.
+plans.courses | Planned courses on this path: “Backend Framework. Spring” and “Go application development”. | Запланированные курсы на этом пути: «Серверный фреймворк. Spring» и «Разработка приложений на языке Go». | Осы жолдағы жоспарланған пәндер: «Серверлік фреймворк. Spring» және «Go тілінде қосымшалар әзірлеу».
+contact.h1 | Contact | Контакты | Байланыс
+contact.text | The best way to reach me is a message on LinkedIn. You can also find me on GitHub. | Удобнее всего написать мне в LinkedIn. Также я есть на GitHub. | Маған LinkedIn арқылы жазған ыңғайлы. GitHub-та да бармын.
+contact.github | GitHub: AbildayevTamerlan | GitHub: AbildayevTamerlan | GitHub: AbildayevTamerlan
+contact.linkedin | LinkedIn: Tamerlan Abildayev | LinkedIn: Тамерлан Абильдаев | LinkedIn: Тамерлан Абильдаев
+privacy.h2 | Privacy | Конфиденциальность | Құпиялылық
+privacy.p1 | This site has no forms, analytics or ads and does not ask for any personal data. Fonts and icons load from this site, not from other services. | На сайте нет форм, аналитики и рекламы, и он не запрашивает персональные данные. Шрифты и иконки загружаются с этого сайта, а не со сторонних сервисов. | Сайтта формалар, аналитика және жарнама жоқ, ол ешқандай жеке деректер сұрамайды. Қаріптер мен белгішелер бөгде қызметтерден емес, осы сайттан жүктеледі.
+privacy.p2 | Your browser keeps two settings for this site in local storage: your language and whether snow is on. You can delete them at any time in your browser settings. | Браузер хранит для этого сайта две настройки в локальном хранилище: язык и включён ли снег. Их можно удалить в любой момент в настройках браузера. | Браузер осы сайт үшін жергілікті жадта екі баптауды сақтайды: тілді және қардың қосулы не өшірулі екенін. Оларды браузер баптауларынан кез келген уақытта өшіруге болады.
+privacy.p3 | The hosting provider, InfinityFree, sets its own security cookie (__test) to block bots and may keep technical logs such as IP addresses. Its own privacy policy covers that data. | Хостинг-провайдер InfinityFree устанавливает собственный защитный cookie (__test) против ботов и может хранить технические журналы, например IP-адреса. На эти данные распространяется его политика конфиденциальности. | InfinityFree хостинг-провайдері боттардан қорғау үшін өзінің қауіпсіздік cookie файлын (__test) орнатады және IP мекенжайлары сияқты техникалық журналдарды сақтауы мүмкін. Бұл деректерге оның өз құпиялылық саясаты қолданылады.
+privacy.licenses | Licences of the third-party components used on this site | Лицензии сторонних компонентов, используемых на сайте | Сайтта қолданылатын бөгде компоненттердің лицензиялары

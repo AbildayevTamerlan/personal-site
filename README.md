@@ -56,6 +56,8 @@ Test IDs map to acceptance criteria in [docs/traceability.md](docs/traceability.
 ```
 index.html                 entry; the CSP meta tag is added to the production build by vite.config.ts
 public/favicon.svg         original snowflake icon
+public/third-party-licenses.txt  licence notices shipped with the site (npm run licenses)
+content/                   owner-reviewed sources: site-content.txt, subjects.md (checked by T-26)
 src/
   App.tsx                  routes: #/ → resolved language, #/:lang/:page, lazy-loaded pages
   index.css                Tailwind, self-hosted font faces, theme tokens, the few animations
@@ -64,7 +66,7 @@ src/
   pages/                   Home, Education, Subjects, Activities, Projects, Plans, Contact, NotFound
   i18n/                    en.ts (reference), ru.ts, kk.ts, index.ts (languages, storage, resolution),
                            context.ts (useI18n, usePageMeta), LanguageProvider.tsx
-  data/subjects.ts         33 subjects copied from the owner's subjects.md
+  data/subjects.ts         33 subjects copied from content/subjects.md
   routing/resolve.ts       validation of the only user input: the address
   lib/                     reduced motion and snow preference, navigation helpers, profile links
 scripts/                   check.mjs and the size, secret and dist-policy checks
@@ -79,10 +81,12 @@ docs/                      traceability.md, security.md, review notes
   `Dictionary`, so a missing or extra key fails `tsc` and therefore the build. There is no runtime fallback.
 - Unit test T-01 also checks for empty values, matching `{placeholders}` and leftover markers.
 - Counts are written as `Label: {n}` so Russian and Kazakh need no plural rules.
-- Subject names come from `src/data/subjects.ts` exactly as in the KBTU student system; do not edit
-  them by hand.
-- To add a string: add the key to `en.ts`, then to `ru.ts` and `kk.ts` (the build tells you what is
-  missing), and have the owner review the Kazakh and Russian text.
+- The owner-reviewed sources are in `content/`: `site-content.txt` (every string, `key | en | ru | kk`)
+  and `subjects.md` (the 33 subjects exactly as in the KBTU student system). Unit test T-26 compares
+  the dictionaries and `src/data/subjects.ts` with them character for character.
+- To add a string: add a line to `content/site-content.txt`, add the key to `en.ts`, then to `ru.ts`
+  and `kk.ts` (the build tells you what is missing), and have the owner review the Kazakh and
+  Russian text.
 - The language is the first part of the address (`#/kk/subjects`). The provider sets `<html lang>`,
   the page title and meta description, and saves the choice in `localStorage` (`site.lang`).
 

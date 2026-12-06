@@ -1,4 +1,5 @@
-// Generated from the CONTENT block of bolt_prompt_01.md (source of truth). Edit all three languages together.
+// Source of truth: content/site-content.txt (owner-reviewed). Unit test T-26 fails if this file
+// and the source differ. Change both together, in all three languages.
 import type { Dictionary } from './en'
 
 export const kk: Dictionary = {

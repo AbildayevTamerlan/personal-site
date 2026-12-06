@@ -1,4 +1,5 @@
-// Generated from the SUBJECTS block of bolt_prompt_01.md (copied from subjects.md). Do not edit names by hand.
+// Source of truth: content/subjects.md (the owner's list, names exactly as in the KBTU student system).
+// Unit test T-26 fails if any subject, code, name, status, group or order differs. Do not edit names by hand.
 import type { MessageKey } from '../i18n/en'
 import type { Lang } from '../i18n'
 

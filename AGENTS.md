@@ -29,8 +29,9 @@ Browser tests need Chromium (`npx playwright install chromium`) or `CHROME_PATH`
    hides a missing translation. Never hard-code user-visible text in components.
 3. **Kazakh and Russian text is reviewed by the owner.** Mark new or changed kk/ru strings in the
    commit message so the owner can check them. Do not "improve" approved wording unasked.
-4. **Subject names are copied, not written.** `src/data/subjects.ts` matches the owner's
-   `subjects.md` character for character. No semesters, grades or retakes.
+4. **Content is copied, not written.** `src/data/subjects.ts` matches `content/subjects.md` and
+   the dictionaries match `content/site-content.txt` character for character (T-26). Change the
+   source and the code together; never edit one alone. No semesters, grades or retakes.
 5. **Privacy: never add** photos of the owner, date of birth or age, phone, address, e-mail, grades
    or GPA, documents (diplomas, certificates, ID, student card), national ID numbers, or military
    details beyond the cycle and year already shown. Do not invent achievements, projects, skills
