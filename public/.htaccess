@@ -1,0 +1,23 @@
+# Minimal security settings for InfinityFree (Apache). Review decision 4, iteration 2.
+# Deliberately small: no caching rules and nothing else the host might not support.
+# If the live site returns HTTP 500 or redirects in a loop after uploading, delete this
+# file from htdocs/ (README: "Rolling back .htaccess"). The site works without it.
+
+# 1. Redirect HTTP to HTTPS. InfinityFree terminates SSL in front of Apache, so the
+#    original scheme is read from X-Forwarded-Proto. Both conditions must say "not HTTPS",
+#    which avoids a redirect loop.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTPS} off
+  RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# 2. Security headers. Skipped (not an error) if mod_headers is unavailable.
+#    The CSP header only adds frame-ancestors; the full policy stays in index.html.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "frame-ancestors 'none'"
+</IfModule>

@@ -37,7 +37,14 @@ Other policies:
   weakened (`unsafe-inline`, `unsafe-eval`, `*`), if `index.html` gains inline script or style, or if
   the bundle mentions an unexpected external host.
 - Limits of a meta-tag CSP: `frame-ancestors` (clickjacking protection), `report-uri` and other
-  response headers cannot be set this way. The site has no actions to hijack, so the risk is low.
+  response headers cannot be set this way. `public/.htaccess` (copied to `dist/`) therefore adds a
+  minimal set of HTTP headers on Apache: `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and `Content-Security-Policy:
+  frame-ancestors 'none'`, plus an HTTP→HTTPS redirect that reads `X-Forwarded-Proto` (SSL ends in
+  front of Apache on InfinityFree). No caching or other rules. Headers sit in `<IfModule>` blocks so
+  a missing module is skipped, not an error. **T-34** fails the check if the file is missing, over
+  10 KB or contains any other directive. These headers can only be verified on the live site
+  (manual checklist below); the README explains how to roll the file back.
 - The dev server (`npm run dev`) runs without the CSP because hot reload needs inline styles.
 
 ## No forms, no data collection
@@ -113,7 +120,10 @@ Restore = `git clone site-vX.bundle`, `npm ci`, `npm run check`, upload the matc
 
 After each upload, in a normal browser (desktop and phone):
 
-- [ ] `http://` redirects to or is replaced by `https://`; the padlock shows a valid certificate.
+- [ ] `http://` redirects to `https://` (301, no loop); the padlock shows a valid certificate.
+- [ ] DevTools → Network → the document response shows `X-Content-Type-Options: nosniff`,
+      `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`.
+      If the site shows HTTP 500 instead, delete `htdocs/.htaccess` (README) and record it.
 - [ ] `#/kk/`, `#/ru/`, `#/en/` and one deep link (e.g. `#/kk/subjects`) open the right page.
 - [ ] DevTools → Network: every request goes to the site's own host; no third-party requests.
 - [ ] DevTools → Console: no CSP violations or errors.

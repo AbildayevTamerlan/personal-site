@@ -50,10 +50,44 @@ for (const file of walk(DIST).filter((f) => /\.(html|js|css|svg)$/.test(f))) {
 }
 for (const host of hosts.keys()) if (!ALLOWED_HOSTS.has(host)) problems.push(`external host in bundle: ${host}`)
 
+// T-34 .htaccess (review-4): present, small, and only the approved minimal directives.
+const HTACCESS = join(DIST, '.htaccess')
+const ALLOWED_LINES = [
+  /^<IfModule mod_(rewrite|headers)\.c>$/,
+  /^<\/IfModule>$/,
+  /^RewriteEngine On$/,
+  /^RewriteCond %\{HTTP:X-Forwarded-Proto\} !https$/,
+  /^RewriteCond %\{HTTPS\} off$/,
+  /^RewriteRule \(\.\*\) https:\/\/%\{HTTP_HOST\}%\{REQUEST_URI\} \[L,R=301\]$/,
+  /^Header always set X-Content-Type-Options "nosniff"$/,
+  /^Header always set Referrer-Policy "no-referrer"$/,
+  /^Header always set X-Frame-Options "DENY"$/,
+  /^Header always set Content-Security-Policy "frame-ancestors 'none'"$/,
+]
+const REQUIRED_HEADERS = ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Content-Security-Policy']
+let htaccess = ''
+try {
+  htaccess = readFileSync(HTACCESS, 'utf8')
+} catch {
+  problems.push('T-34: dist/.htaccess missing (is it in public/?)')
+}
+if (htaccess) {
+  if (Buffer.byteLength(htaccess) > 10 * 1024) problems.push('T-34: .htaccess over the 10 KB host limit')
+  const directives = htaccess.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+  for (const line of directives) {
+    if (!ALLOWED_LINES.some((re) => re.test(line))) problems.push(`T-34: .htaccess directive not in the approved minimal set: ${line}`)
+  }
+  for (const h of REQUIRED_HEADERS) if (!htaccess.includes(`Header always set ${h} `)) problems.push(`T-34: .htaccess missing ${h}`)
+  if (!htaccess.includes('RewriteRule')) problems.push('T-34: .htaccess missing the HTTPS redirect')
+  const opens = directives.filter((l) => l.startsWith('<IfModule')).length
+  if (opens !== directives.filter((l) => l === '</IfModule>').length) problems.push('T-34: unbalanced <IfModule> blocks')
+}
+
 console.log(`hosts mentioned in dist: ${[...hosts.keys()].sort().join(', ')}`)
 if (problems.length) {
-  console.error(`T-25 FAIL:`)
+  console.error(`T-25/T-34 FAIL:`)
   for (const p of problems) console.error(`  ${p}`)
   process.exit(1)
 }
 console.log('T-25 PASS: CSP complete, no inline script/style, all assets local, no unexpected hosts')
+console.log('T-34 PASS: .htaccess present, under 10 KB, only the approved minimal directives')

@@ -101,10 +101,24 @@ docs/                      traceability.md, security.md, review notes
 5. **Upload** `site-dist.zip` into `htdocs/` and **Unzip** it there (Upload & Unzip / Extract), then
    delete the zip from `htdocs/`. `index.html` must sit directly in `htdocs/`.
 6. Open the site at the bare `https://` subdomain (free subdomains get SSL automatically; `www.` does not).
+   Also open the `http://` address once: it should redirect to `https://` (from `.htaccess`).
 7. Do the manual launch checks in [docs/security.md](docs/security.md#deployed-site-checks-manual):
    the host's bot check blocks automated tools, so the live site is checked by hand.
 
 Keep the zip and a git bundle of each release as backups (see docs/security.md).
+
+### The `.htaccess` file and rolling it back
+
+`dist/` contains a small `.htaccess` (from `public/.htaccess`) with only: an HTTP→HTTPS redirect,
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and
+`Content-Security-Policy: frame-ancestors 'none'`. It is a hidden file: the zip includes it, but the
+file manager may hide dot-files, so check that it arrived in `htdocs/`.
+
+**Rolling back .htaccess:** if after uploading the site returns **HTTP 500**, redirects in a loop
+("too many redirects"), or the file disappears, open the file manager, delete `htdocs/.htaccess`
+(show hidden files if needed) and reload the site: it works without the file (only the redirect and
+the four headers are lost). Record what happened in `docs/review-iteration2.md` (item 4).
+`npm run check` (T-34) guarantees the file only ever contains these approved lines.
 
 ## Known limitations
 
