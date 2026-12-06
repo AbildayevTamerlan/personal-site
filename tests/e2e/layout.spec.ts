@@ -58,7 +58,7 @@ test.describe('T-28 Header: menu never wraps, one row or two clean rows (D-1, NF
 test.describe('T-28 Header with wider text (other fonts, browsers or zoom) switches to two rows instead of wrapping (D-1)', () => {
   for (const width of [1440, 1920]) {
     for (const lang of ['kk', 'ru'] as const) {
-      test(`${width} px — ${lang}, text 8% wider`, async ({ page }) => {
+      test(`${width} px — ${lang}, letter-spacing +0.08 em`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await open(page, lang)
         await settle(page)
