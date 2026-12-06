@@ -46,7 +46,7 @@ export default function Home() {
                   lang={l}
                   hrefLang={l}
                   aria-current={active ? 'true' : undefined}
-                  className={`flex min-h-14 items-center justify-center rounded-2xl border px-3 text-[1.05rem] font-semibold transition-colors sm:min-w-40 sm:px-6 sm:text-lg ${
+                  className={`no-halo flex min-h-14 items-center justify-center rounded-2xl border px-3 text-[1.05rem] font-semibold transition-colors sm:min-w-40 sm:px-6 sm:text-lg ${
                     active
                       ? 'border-amber bg-amber text-night shadow-[0_0_32px_-10px_rgba(245,181,68,0.75)]'
                       : 'border-ice/25 bg-surface/70 text-snow hover:border-ice/60'

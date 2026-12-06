@@ -82,3 +82,68 @@ test.describe('T-28 Header with wider text (other fonts, browsers or zoom) switc
     }
   }
 })
+
+/** Every element with an amber fill, with its own and its descendants' text-shadow values. */
+async function amberShadows(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter((el) => getComputedStyle(el).backgroundColor === 'rgb(245, 181, 68)' && el.getClientRects().length > 0)
+      .map((el) => ({
+        text: (el.textContent ?? '').trim().slice(0, 24),
+        shadows: [el, ...el.querySelectorAll<HTMLElement>('*')]
+          .map((n) => [n.tagName, getComputedStyle(n).textShadow].join(' '))
+          .filter((s) => !s.endsWith(' none')),
+      })),
+  )
+}
+
+/**
+ * T-29 (D-2) No text halo on amber fills: the active language buttons, the selected filter and the
+ * focused skip link have dark text on amber, where the dark halo used over the scene looks smudged.
+ */
+test.describe('T-29 No text halo on amber buttons (D-2)', () => {
+  for (const width of [1440, 360]) {
+    for (const lang of LANGS) {
+      test(`${width} px — ${lang}: all pages, every filter state`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        const PAGES_TO_CHECK = ['', 'education', 'subjects', 'activities', 'projects', 'plans', 'contact']
+        let checked = 0
+        for (const path of PAGES_TO_CHECK) {
+          await open(page, lang, path)
+          for (const el of await amberShadows(page)) {
+            expect(el.shadows, `halo on "${el.text}" (/${lang}/${path})`).toEqual([])
+            checked++
+          }
+        }
+        if (width >= 768) {
+          // Selected filter pill: each option in turn
+          await open(page, lang, 'subjects')
+          for (const label of await page.locator('fieldset label').all()) {
+            await label.click()
+            for (const el of await amberShadows(page)) {
+              expect(el.shadows, `halo on "${el.text}" (filter)`).toEqual([])
+              checked++
+            }
+          }
+        }
+        // Home selector: measured immediately after switching, while the old button fades out
+        await open(page, lang)
+        for (const other of LANGS.filter((l) => l !== lang)) {
+          await page.locator(`section[aria-labelledby="lang-heading"] a[hreflang="${other}"]`).click()
+          for (const el of await amberShadows(page)) {
+            expect(el.shadows, `halo on "${el.text}" (switching)`).toEqual([])
+            checked++
+          }
+        }
+        // Focused skip link
+        await open(page, lang)
+        await page.reload()
+        await page.locator('main h1').waitFor()
+        await page.keyboard.press('Tab')
+        for (const el of await amberShadows(page)) expect(el.shadows, `halo on "${el.text}"`).toEqual([])
+        // Home language selector + header switch must have been among the checked elements
+        expect(checked).toBeGreaterThanOrEqual(7)
+      })
+    }
+  }
+})

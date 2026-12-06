@@ -61,7 +61,7 @@ export function StatusFilter({
                 onChange={() => onChange(o)}
                 className="peer sr-only"
               />
-              <span className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ice/20 px-4 text-[0.95rem] font-medium text-muted transition-colors peer-checked:border-amber peer-checked:bg-amber peer-checked:text-night peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-amber hover:border-ice/45 hover:text-snow peer-checked:hover:text-night">
+              <span className="no-halo inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ice/20 px-4 text-[0.95rem] font-medium text-muted transition-colors peer-checked:border-amber peer-checked:bg-amber peer-checked:text-night peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-amber hover:border-ice/45 hover:text-snow peer-checked:hover:text-night">
                 {t(FILTER_KEYS[o])}
                 <span className="tabular-nums opacity-75">{counts[o]}</span>
               </span>

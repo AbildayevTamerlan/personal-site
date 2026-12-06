@@ -165,10 +165,13 @@
 main {
   text-shadow: 0 1px 3px rgb(6 14 33 / 0.85);
 }
-/* No halo where dark text sits on an amber fill (active language, selected filter). */
+/* No halo on controls that draw their own background (language buttons, filter pills), in any state:
+   including the 150 ms fade when a button stops being active (D-2). */
 main .bg-amber,
 main .bg-amber *,
-main :checked + span {
+main :checked + span,
+.no-halo,
+.no-halo * {
   text-shadow: none;
 }
 
