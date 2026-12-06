@@ -40,18 +40,20 @@ npm run check          # the full quality gate — run before every commit
 | typecheck | `tsc -b` (app, config files and tests) | — |
 | lint | `oxlint --deny-warnings` | — |
 | i18n | `vitest run tests/unit/i18n.test.ts` | T-01 |
-| unit | `vitest run` | T-01..T-04 |
+| unit | `vitest run` | T-01..T-04, T-26 |
 | secrets | `node scripts/check-secrets.mjs` | T-24 |
 | build | `vite build` | — |
 | size | `node scripts/check-size.mjs` | T-23 |
-| dist | `node scripts/check-dist.mjs` | T-25 |
-| e2e | `playwright test` (against the production build) | T-05..T-22 |
+| dist | `node scripts/check-dist.mjs` | T-25, T-34 |
+| licences | `node scripts/gen-licenses.mjs --check` | T-33 |
+| e2e | `playwright test` (against the production build) | T-05..T-22, T-27..T-33 |
 
 On GitHub, `.github/workflows/check.yml` runs `npm ci`, installs Chromium, then `npm run check` and
 `npm run audit` on every push and pull request (Chromium only; no required approvals).
 
 Single steps are available as `npm run typecheck`, `lint`, `test:unit`, `test:i18n`, `test:e2e`,
-`check:size`, `check:secrets`, `check:dist` and `audit` (`npm audit --audit-level=high`).
+`check:size`, `check:secrets`, `check:dist`, `licenses` (regenerate the licence file after
+dependency updates) and `audit` (`npm audit --audit-level=high`).
 Test IDs map to acceptance criteria in [docs/traceability.md](docs/traceability.md).
 
 ## Project structure
@@ -129,12 +131,25 @@ the four headers are lost). Record what happened in `docs/review-iteration2.md` 
 - **Hash routing:** addresses look like `/#/en/subjects`; search engines and `hreflang` ignore the
   fragment, so the three languages are not indexed as separate pages.
 - **Host bot check:** InfinityFree serves a JavaScript cookie check (`__test`) before the site. Link
-  previews, non-JavaScript crawlers, validators and automated test tools cannot see the live content.
+  previews, non-JavaScript crawlers, validators and automated test tools cannot see the live content,
+  so every check of the deployed site (headers, Lighthouse, cross-browser) is manual.
+- **Browser coverage:** automated tests (local and CI) run in Chromium only. Firefox (Gecko) and
+  Safari (WebKit) are covered by the owner's manual checks on the deployed site (NFR-08 in
+  docs/traceability.md); v0.1.1 was checked that way, v0.2.0 still needs the re-check.
+- **Performance is measured by hand:** Lighthouse runs manually in Chrome DevTools on the deployed
+  site (automated budget rejected in review item 7); scores are recorded in docs/traceability.md.
+- **`.htaccess` is untested on the real server:** no Apache is available in development; the
+  redirect and headers must be verified on the live site, and the file deleted if the host rejects
+  it (see "Rolling back .htaccess").
+- **CI** (`.github/workflows/check.yml`) is validated as YAML but has not yet run on GitHub.
 - **Meta tags are set by JavaScript**, so crawlers that do not run JavaScript only see the English
   defaults in `index.html`.
-- **CSP via `<meta>`:** headers such as `frame-ancestors` cannot be set this way, and the dev server
-  runs without the CSP (it needs inline styles for hot reload).
-- **Browser coverage:** automated tests run in Chromium only; Firefox and Safari are checked by hand.
+- **CSP via `<meta>`:** the full policy is a meta tag (the dev server runs without it, because hot
+  reload needs inline styles); only `frame-ancestors` comes as a header, from `.htaccess`.
+- **Header layout uses a measurement:** the one-row/two-row header decision runs in JavaScript after
+  layout (no flash: `useLayoutEffect`); without JavaScript the site does not render anyway.
+- **Save-Data** is only exposed by Chromium-based browsers (`navigator.connection.saveData`); in
+  Firefox and Safari the snow follows reduced motion and the visitor's choice only.
 - **No server-side backups** on free hosting: the repository and release archives are the backup.
 
 ## Licence

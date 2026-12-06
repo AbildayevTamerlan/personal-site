@@ -45,13 +45,15 @@ Browser tests need Chromium (`npx playwright install chromium`) or `CHROME_PATH`
    inline event handlers or inline `style` attributes in `index.html`.
 8. **Every file in `dist/` stays under 1 MB** (host limit), and initial JavaScript stays under
    150 KB gzipped. `scripts/check-size.mjs` enforces this.
-9. **No secrets in the repository.** No tokens, keys, passwords, FTP credentials or `.env` files.
+9. **After any dependency update, run `npm run licenses`** and commit the regenerated
+   `public/third-party-licenses.txt`; `npm run check` (T-33) fails until you do.
+10. **No secrets in the repository.** No tokens, keys, passwords, FTP credentials or `.env` files.
    The only allowed e-mail addresses are git noreply addresses. No `*.patch`, `*.bundle` or `*.zip`
    files in the repository.
-10. **Accessibility is not optional:** one `h1` per page, landmarks, keyboard use, visible focus,
+11. **Accessibility is not optional:** one `h1` per page, landmarks, keyboard use, visible focus,
     `prefers-reduced-motion` respected, decorative graphics `aria-hidden`. The axe scan (T-20)
     must stay clean.
-11. **The address is untrusted input.** All handling of `#/:lang/:page` goes through
+12. **The address is untrusted input.** All handling of `#/:lang/:page` goes through
     `src/routing/resolve.ts`; never render or redirect to raw values from the URL.
 
 ## Way of working
