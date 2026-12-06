@@ -278,20 +278,41 @@ test.describe('T-15 Keyboard use: skip link, visible focus, mobile menu (AC-13)'
   })
 })
 
+const canvasPainted = (c: HTMLCanvasElement) => {
+  const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
+  for (let i = 3; i < data.length; i += 4) if (data[i] !== 0) return true
+  return false
+}
+
 test.describe('T-16 Reduced motion: snow off, animations stopped (AC-14)', () => {
   test.use({ reducedMotion: 'reduce' })
   test('snow off by default', async ({ page }) => {
     await open(page, 'en')
     await expect(page.getByRole('button', { name: d.en['snow.start'] })).toBeVisible()
-    const painted = await page.locator('canvas').evaluate((c: HTMLCanvasElement) => {
-      const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
-      for (let i = 3; i < data.length; i += 4) if (data[i] !== 0) return true
-      return false
-    })
-    expect(painted).toBe(false)
+    expect(await page.locator('canvas').evaluate(canvasPainted)).toBe(false)
     const twinkle = await page.locator('.light-twinkle').first().evaluate((el) => getComputedStyle(el).animationDuration)
     expect(parseFloat(twinkle)).toBeLessThan(0.01)
   })
+
+  test('a "snow on" saved on an earlier visit is ignored; only Start snow in this visit turns it on', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('site.snow', 'on'))
+    await open(page, 'en')
+    await expect(page.getByRole('button', { name: d.en['snow.start'] })).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await page.locator('canvas').evaluate(canvasPainted)).toBe(false)
+    await page.getByRole('button', { name: d.en['snow.start'] }).click()
+    await expect(page.getByRole('button', { name: d.en['snow.pause'] })).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await page.locator('canvas').evaluate(canvasPainted)).toBe(true)
+    await page.reload() // a new visit: reduced motion wins again
+    await expect(page.getByRole('button', { name: d.en['snow.start'] })).toBeVisible()
+  })
+})
+
+test('T-17 Without reduced motion a saved "snow on" is respected (AC-15)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('site.snow', 'on'))
+  await open(page, 'en')
+  await expect(page.getByRole('button', { name: d.en['snow.pause'] })).toBeVisible()
 })
 
 test('T-17 Snow pause is remembered across pages and visits (AC-15)', async ({ page }) => {
