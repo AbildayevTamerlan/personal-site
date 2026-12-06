@@ -35,18 +35,46 @@ test('T-06 Home language selector: three languages, each in its own language (AC
   await expect(page.locator('main h1')).toHaveText(d.ru['home.h1'])
 })
 
-test('T-07 Language switch keeps the page and updates the address (AC-03)', async ({ page }) => {
-  await open(page, 'ru', 'education')
-  const switcher = page.getByRole('navigation', { name: d.ru['lang.label'] })
-  // Each link in the switch points to the same page in another language
-  for (const lang of LANGS) {
-    await expect(switcher.locator(`a[hreflang="${lang}"]`)).toHaveAttribute('href', `#/${lang}/education`)
-  }
-  await switcher.locator('a[hreflang="en"]').click()
-  await expect(page).toHaveURL(/#\/en\/education$/)
-  await expect(page.locator('main h1')).toHaveText(d.en['edu.h1'])
-  // Implemented per the build spec: after any route change focus moves to the page h1.
-  await expect(page.locator('main h1')).toBeFocused()
+test.describe('T-07 Language switch keeps the page, keeps focus and announces the language (AC-03)', () => {
+  test('header switch: same page, address updated, focus stays on the switch, language announced', async ({ page }) => {
+    await open(page, 'ru', 'education')
+    const switcher = page.getByRole('navigation', { name: d.ru['lang.label'] })
+    // Each link in the switch points to the same page in another language
+    for (const lang of LANGS) {
+      await expect(switcher.locator(`a[hreflang="${lang}"]`)).toHaveAttribute('href', `#/${lang}/education`)
+    }
+    await switcher.locator('a[hreflang="en"]').focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/#\/en\/education$/)
+    await expect(page.locator('main h1')).toHaveText(d.en['edu.h1'])
+    const enLink = page.getByRole('navigation', { name: d.en['lang.label'] }).locator('a[hreflang="en"]')
+    await expect(enLink).toBeFocused()
+    await expect(enLink).toHaveAttribute('aria-current', 'true')
+    await expect(page.locator('#lang-status')).toHaveText('English')
+    await expect(page.locator('#lang-status')).toHaveAttribute('aria-live', 'polite')
+    // Switching again announces the next language, still without moving focus
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/#\/ru\/education$/)
+    await expect(page.locator('#lang-status')).toHaveText('Русский')
+    await expect(page.locator('main h1')).not.toBeFocused()
+  })
+
+  test('Home selector: focus stays on the chosen language', async ({ page }) => {
+    await open(page, 'en')
+    await page.locator('section[aria-labelledby="lang-heading"]').getByRole('link', { name: 'Қазақша' }).click()
+    await expect(page).toHaveURL(/#\/kk\/$/)
+    await expect(page.locator('section[aria-labelledby="lang-heading"] a[hreflang="kk"]')).toBeFocused()
+    await expect(page.locator('#lang-status')).toHaveText('Қазақша')
+  })
+
+  test('page navigation still moves focus to the page heading', async ({ page }) => {
+    await open(page, 'kk')
+    await page.getByRole('navigation', { name: d.kk['nav.label'] }).first().getByRole('link', { name: d.kk['nav.plans'] }).click()
+    await expect(page.locator('main h1')).toHaveText(d.kk['plans.h1'])
+    await expect(page.locator('main h1')).toBeFocused()
+    await expect(page.locator('#lang-status')).toHaveText('')
+  })
 })
 
 test.describe('T-08 html lang, title and meta description per page and language (AC-04)', () => {

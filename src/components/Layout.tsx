@@ -6,21 +6,33 @@ import { Header } from './Header'
 import { Footer } from './Footer'
 import { WinterScene } from './WinterScene'
 
+/** The address without its language segment: "/ru/subjects" → "subjects". */
+const pageOf = (pathname: string) => pathname.split('/').slice(2).join('/')
+
 export function Layout({ children }: { children: ReactNode }) {
-  const { t } = useI18n()
+  const { lang, t } = useI18n()
   const location = useLocation()
+  const page = pageOf(location.pathname)
   const [navCount, setNavCount] = useState(0)
-  const firstRender = useRef(true)
+  const [announcement, setAnnouncement] = useState('')
+  const previous = useRef<{ page: string; lang: string } | null>(null)
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false
+    const before = previous.current
+    previous.current = { page, lang }
+    if (!before) return // first render: leave focus and scroll alone
+
+    if (before.page === page && before.lang !== lang) {
+      // Language switch on the same page: focus stays where the visitor clicked (the switch),
+      // and screen readers hear the new language. No scroll, no focus move.
+      setAnnouncement(t(`lang.${lang}`))
       return
     }
-    // A route change: back to the top (unless a section was requested); the page h1 then takes focus.
+    // Page navigation: back to the top (unless a section was requested); the page h1 takes focus.
     if (!readNavState(location.state).scrollTo) window.scrollTo(0, 0)
+    setAnnouncement('')
     setNavCount((n) => n + 1)
-  }, [location.key, location.state])
+  }, [location.key, location.state, page, lang, t])
 
   return (
     <NavCountContext.Provider value={navCount}>
@@ -38,11 +50,15 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex min-h-dvh flex-col">
         <Header />
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          <div key={location.pathname} className="page-enter page-wrap pt-10 pb-16 sm:pt-14 sm:pb-20">
+          {/* Keyed by page, not by language: a language switch re-renders in place and keeps focus. */}
+          <div key={page} className="page-enter page-wrap pt-10 pb-16 sm:pt-14 sm:pb-20">
             {children}
           </div>
         </main>
         <Footer />
+        <p id="lang-status" aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
         <div aria-hidden="true" className="h-[var(--scene-h)] shrink-0" />
       </div>
     </NavCountContext.Provider>
