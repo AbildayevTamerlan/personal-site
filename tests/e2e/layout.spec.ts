@@ -207,3 +207,47 @@ test.describe('T-31 Mountains stay below the Home hero text (D-4)', () => {
     })
   }
 })
+
+/**
+ * T-32 (D-5) The footer is the last thing on every page: scrolled to the end, its bottom edge is the
+ * bottom of the page, nothing visible follows it, and the last content ends above the mountains.
+ */
+test.describe('T-32 Footer is the last element; no empty landscape after it (D-5)', () => {
+  test.use({ reducedMotion: 'reduce' })
+  for (const [width, height] of [[1440, 900], [1024, 768], [360, 640]] as [number, number][]) {
+    test(`${width}×${height} — all pages in kk, ru, en`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      for (const lang of LANGS) {
+        for (const path of ['', 'education', 'subjects', 'activities', 'projects', 'plans', 'contact', 'not-found']) {
+          await open(page, lang, path)
+          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+          await page.waitForTimeout(80)
+          const m = await page.evaluate(() => {
+            const footer = document.querySelector('footer')!
+            const f = footer.getBoundingClientRect()
+            let after = 0
+            for (let el = footer.nextElementSibling; el; el = el.nextElementSibling) {
+              const r = el.getBoundingClientRect()
+              if (r.width > 1 && r.height > 1) after++
+            }
+            const content = document.querySelector('main > div')!.getBoundingClientRect().bottom - 64 // minus pb-16
+            const svg = document.querySelector('svg[preserveAspectRatio]')!
+            const ridge = Math.max(svg.querySelector('path')!.getBoundingClientRect().top, svg.getBoundingClientRect().top)
+            return {
+              gapBelowFooter: document.documentElement.scrollHeight - (window.scrollY + f.bottom),
+              footerBottom: f.bottom,
+              viewport: window.innerHeight,
+              after,
+              contentAboveRidge: ridge - content,
+            }
+          })
+          const where = `/${lang}/${path}`
+          expect(Math.abs(m.gapBelowFooter), `${where}: page continues ${m.gapBelowFooter}px below the footer`).toBeLessThanOrEqual(1)
+          expect(Math.abs(m.footerBottom - m.viewport), `${where}: footer not at the bottom`).toBeLessThanOrEqual(1)
+          expect(m.after, `${where}: visible elements after the footer`).toBe(0)
+          expect(m.contentAboveRidge, `${where}: last content runs into the mountains`).toBeGreaterThanOrEqual(0)
+        }
+      }
+    })
+  }
+})

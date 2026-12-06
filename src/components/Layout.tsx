@@ -49,17 +49,18 @@ export function Layout({ children }: { children: ReactNode }) {
       </a>
       <div className="relative z-10 flex min-h-dvh flex-col">
         <Header />
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {/* Bottom padding keeps the last content above the mountains; the landscape then shows
+            between the content and the footer, and the footer is the last thing on the page (D-5). */}
+        <main id="main" tabIndex={-1} className="flex-1 pb-[max(0px,calc(var(--scene-h)-5rem))] outline-none">
           {/* Keyed by page, not by language: a language switch re-renders in place and keeps focus. */}
           <div key={page} className="page-enter page-wrap pt-10 pb-16 sm:pt-14 sm:pb-20">
             {children}
           </div>
         </main>
-        <Footer />
         <p id="lang-status" aria-live="polite" className="sr-only">
           {announcement}
         </p>
-        <div aria-hidden="true" className="h-[var(--scene-h)] shrink-0" />
+        <Footer />
       </div>
     </NavCountContext.Provider>
   )
