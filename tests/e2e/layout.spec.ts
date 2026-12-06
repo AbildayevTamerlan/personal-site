@@ -175,15 +175,18 @@ test.describe('T-30 Solid backgrounds on the language buttons and chips (D-3)', 
 })
 
 /**
- * T-31 (D-4) On the first screen of Home, the highest visible ridge point stays below the hero
- * text, on phones, portrait and landscape tablets and laptops (1536×730 = 1920 px at 125 %).
- * Tall screens still get the full-size mountains.
+ * T-31 (D-4, D-6) On the first screen of Home, the highest visible ridge point stays below the hero
+ * text, on phones, portrait and landscape tablets and laptops (1536×730 = 1920 px at 125 %), and
+ * peaks are not cropped. Where there is no room (landscape phones, short desktop windows) no ridge
+ * is shown at all, only the low city-lights strip. Tall screens still get the full-size mountains.
  */
 const HERO_SIZES: [number, number][] = [
   [360, 640], [390, 844], [768, 1024], [820, 1180], [834, 1194], [1024, 768], [1024, 1366],
   [1180, 820], [1366, 1024], [1280, 720], [1536, 730], [1440, 900], [1920, 1080],
+  // D-6: short viewports — landscape phones and desktops with DevTools open
+  [844, 390], [740, 360], [1920, 600], [1366, 600],
 ]
-test.describe('T-31 Mountains stay below the Home hero text (D-4)', () => {
+test.describe('T-31 Mountains stay below the Home hero text (D-4, D-6)', () => {
   test.use({ reducedMotion: 'reduce' })
   for (const [width, height] of HERO_SIZES) {
     test(`${width}×${height} — kk, ru, en`, async ({ page }) => {
@@ -193,25 +196,37 @@ test.describe('T-31 Mountains stay below the Home hero text (D-4)', () => {
         await settle(page)
         const m = await page.evaluate(() => {
           const ps = document.querySelectorAll('main section')[0].querySelectorAll('p')
+          const visible = (sel: string) =>
+            [...document.querySelectorAll(sel)].filter((c) => {
+              const r = c.getBoundingClientRect()
+              return r.width > 0 && r.height > 0 && r.right > 0 && r.left < window.innerWidth
+            })
           // Highest visible ridge point over every copy of the range that is on screen
-          const copies = [...document.querySelectorAll('svg[preserveAspectRatio]')].filter((c) => {
-            const r = c.getBoundingClientRect()
-            return r.right > 0 && r.left < window.innerWidth
-          })
-          const ridgeTop = Math.min(
-            ...copies.map((c) => Math.max(c.querySelector('path')!.getBoundingClientRect().top, c.getBoundingClientRect().top)),
-          )
+          const copies = visible('svg[data-range="ridges"]')
+          const lights = visible('svg[data-range="lights"]')
           return {
             heroBottom: ps[ps.length - 1].getBoundingClientRect().bottom,
-            ridgeTop,
-            scene: copies[0].getBoundingClientRect().height,
+            ridges: copies.length,
+            ridgeTop: copies.length ? Math.min(...copies.map((c) => c.querySelector('path')!.getBoundingClientRect().top)) : Infinity,
+            sceneTop: copies.length ? copies[0].getBoundingClientRect().top : Infinity,
+            scene: copies.length ? copies[0].getBoundingClientRect().height : 0,
+            lights: lights.length,
+            lightsTop: lights.length ? Math.min(...lights.map((c) => c.getBoundingClientRect().top)) : Infinity,
+            viewport: window.innerHeight,
           }
         })
-        expect(m.ridgeTop - m.heroBottom, `${lang}: ridge ${m.ridgeTop}, hero ends ${m.heroBottom}`).toBeGreaterThanOrEqual(8)
+        // Exactly one of the two is shown
+        expect(m.ridges > 0 !== m.lights > 0, `${lang}: ridges ${m.ridges}, lights ${m.lights}`).toBe(true)
+        if (m.ridges) {
+          expect(m.ridgeTop - m.heroBottom, `${lang}: ridge ${m.ridgeTop}, hero ends ${m.heroBottom}`).toBeGreaterThanOrEqual(8)
+          // Peaks are never cropped: the top of the highest ridge is inside the scene, not cut at its edge
+          expect(m.ridgeTop - m.sceneTop, `${lang}: peaks cropped`).toBeGreaterThan(1)
+        } else {
+          // Lights-only strip: low, at the bottom edge
+          expect(m.viewport - m.lightsTop, `${lang}: lights strip too tall`).toBeLessThanOrEqual(40)
+        }
         if (width >= 1366 && height >= 1024) expect(m.scene).toBeGreaterThanOrEqual(300)
-        // Peaks are never cropped: the top of the highest ridge is inside the scene, not cut at its edge
-        const sceneTop = await page.evaluate(() => document.querySelector('svg[preserveAspectRatio]')!.getBoundingClientRect().top)
-        expect(m.ridgeTop - sceneTop, `${lang}: peaks cropped`).toBeGreaterThan(1)
+        if (height <= 600) expect(m.ridges, `${lang}: ridges shown on a ${height} px tall viewport`).toBe(0)
       }
     })
   }
@@ -240,13 +255,11 @@ test.describe('T-32 Footer is the last element; no empty landscape after it (D-5
               if (r.width > 1 && r.height > 1) after++
             }
             const content = document.querySelector('main > div')!.getBoundingClientRect().bottom - 64 // minus pb-16
-            const copies = [...document.querySelectorAll('svg[preserveAspectRatio]')].filter((c) => {
+            const copies = [...document.querySelectorAll('svg[data-range]')].filter((c) => {
               const r = c.getBoundingClientRect()
-              return r.right > 0 && r.left < window.innerWidth
+              return r.width > 0 && r.right > 0 && r.left < window.innerWidth
             })
-            const ridge = Math.min(
-              ...copies.map((c) => Math.max(c.querySelector('path')!.getBoundingClientRect().top, c.getBoundingClientRect().top)),
-            )
+            const ridge = Math.min(...copies.map((c) => c.querySelector('path')!.getBoundingClientRect().top))
             return {
               gapBelowFooter: document.documentElement.scrollHeight - (window.scrollY + f.bottom),
               footerBottom: f.bottom,

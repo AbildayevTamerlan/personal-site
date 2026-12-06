@@ -107,43 +107,63 @@ const LIGHTS: Light[] = (() => {
 /**
  * One copy of the range, scaled by its height so the peaks are never cropped. Odd copies are
  * mirrored, so neighbouring copies meet seamlessly (each edge meets its own mirror image).
+ * "lights" draws only the low foreground with the city lights (bottom quarter of the drawing),
+ * for viewports too short for ridges (D-6).
  */
-function MountainRange({ mirrored, withLights, gradientId }: { mirrored: boolean; withLights: boolean; gradientId: string }) {
+function MountainRange({
+  variant,
+  mirrored,
+  withLights,
+  gradientId,
+}: {
+  variant: 'ridges' | 'lights'
+  mirrored: boolean
+  withLights: boolean
+  gradientId: string
+}) {
+  const ridges = variant === 'ridges'
   return (
     <svg
       className="h-full w-auto shrink-0"
-      viewBox={`0 0 ${W} ${H}`}
+      viewBox={ridges ? `0 0 ${W} ${H}` : `0 ${LIGHTS_TOP} ${W} ${H - LIGHTS_TOP}`}
       preserveAspectRatio="xMidYMax meet"
       focusable="false"
+      data-range={variant}
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.05" stopColor="#2c4a7a" />
-          <stop offset="0.6" stopColor="var(--color-ridge-back)" />
-        </linearGradient>
-      </defs>
+      {ridges && (
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.05" stopColor="#2c4a7a" />
+            <stop offset="0.6" stopColor="var(--color-ridge-back)" />
+          </linearGradient>
+        </defs>
+      )}
       <g transform={mirrored ? `translate(${W} 0) scale(-1 1)` : undefined}>
-        <path
-          d={ridgePath(BACK)}
-          fill={`url(#${gradientId})`}
-          stroke="#cfe3f7"
-          strokeOpacity="0.32"
-          strokeWidth="1.3"
-          vectorEffect="non-scaling-stroke"
-        />
-        <g fill="#e8f0f9" opacity="0.86">
-          {snowCaps(BACK).map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
-        <path
-          d={ridgePath(MID)}
-          fill="var(--color-ridge-mid)"
-          stroke="#9cd3f5"
-          strokeOpacity="0.14"
-          strokeWidth="1"
-          vectorEffect="non-scaling-stroke"
-        />
+        {ridges && (
+          <>
+            <path
+              d={ridgePath(BACK)}
+              fill={`url(#${gradientId})`}
+              stroke="#cfe3f7"
+              strokeOpacity="0.32"
+              strokeWidth="1.3"
+              vectorEffect="non-scaling-stroke"
+            />
+            <g fill="#e8f0f9" opacity="0.86">
+              {snowCaps(BACK).map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
+            <path
+              d={ridgePath(MID)}
+              fill="var(--color-ridge-mid)"
+              stroke="#9cd3f5"
+              strokeOpacity="0.14"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            />
+          </>
+        )}
         <path d={FRONT} fill="var(--color-ridge-front)" />
         {withLights && (
           <g fill="#f5b544">
@@ -166,6 +186,9 @@ function MountainRange({ mirrored, withLights, gradientId }: { mirrored: boolean
   )
 }
 
+/** Top of the lights-only strip in drawing units: just above the foreground hills (y ≥ 312). */
+const LIGHTS_TOP = 304
+
 /**
  * The range is drawn at the scene's height (never cropped, so short screens still show peaks), and
  * repeated, mirrored, to fill any width: each copy is 6 × the scene height wide, so 7 copies cover
@@ -173,13 +196,37 @@ function MountainRange({ mirrored, withLights, gradientId }: { mirrored: boolean
  */
 const COPIES = [-3, -2, -1, 0, 1, 2, 3]
 
-function Mountains() {
+function RangeRow({ variant }: { variant: 'ridges' | 'lights' }) {
   return (
     <div className="absolute inset-0 flex justify-center overflow-hidden">
       {COPIES.map((i) => (
-        <MountainRange key={i} mirrored={i % 2 !== 0} withLights={Math.abs(i) <= 1} gradientId={`ridge-moonlit-${i + 3}`} />
+        <MountainRange
+          key={i}
+          variant={variant}
+          mirrored={i % 2 !== 0}
+          withLights={Math.abs(i) <= 1}
+          gradientId={`ridge-moonlit-${i + 3}`}
+        />
       ))}
     </div>
+  )
+}
+
+/**
+ * Ridges when the scene is at least 72 px tall; otherwise (short viewports, where any ridge would
+ * rise into the Home hero text) only a 36 px strip of foreground and city lights (D-6). The switch
+ * is a CSS container query on the scene's own height (index.css).
+ */
+function Mountains() {
+  return (
+    <>
+      <div className="scene-ridges absolute inset-0">
+        <RangeRow variant="ridges" />
+      </div>
+      <div className="scene-lights absolute inset-x-0 bottom-0 h-9">
+        <RangeRow variant="lights" />
+      </div>
+    </>
   )
 }
 
@@ -353,7 +400,7 @@ export function WinterScene() {
         className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(90%_22%_at_50%_100%,rgba(245,181,68,0.10)_0%,rgba(34,64,124,0.30)_45%,transparent_100%)]"
       />
       <Moon />
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[var(--scene-h)]">
+      <div aria-hidden="true" className="scene pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[var(--scene-h)]">
         <Mountains />
       </div>
       <SnowCanvas active={enabled} />

@@ -42,21 +42,41 @@
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Height of the fixed mountain scene. Width sets the size (up to 330 px), but on short screens
-   (landscape tablets, laptops with scaling) it is also capped by what is left below the Home hero
-   text, so the ridges never rise into it (D-4). svh = the small viewport height, which does not jump
-   when mobile toolbars hide; vh is the fallback. 600 / 470 px = header + hero text, measured. */
+/* Height of the fixed mountain scene. Width sets the size (up to 330 px), but it is also capped by
+   what is left below the Home hero text (D-4): --hero-reserve = header + hero text, measured (600 px;
+   470 px on phones). On short viewports (landscape phones, laptops with DevTools open) nothing is
+   left; the scene is then under 72 px and shows only the city lights, never the ridges (D-6, see
+   .scene below). svh = the small viewport height, which does not jump when mobile toolbars hide;
+   vh is the fallback. */
 :root {
-  --scene-h: max(72px, min(clamp(110px, 24vw, 330px), calc(100vh - 600px)));
+  --hero-reserve: 600px;
+  --scene-h: min(clamp(110px, 24vw, 330px), max(0px, calc(100vh - var(--hero-reserve))));
 }
 @supports (height: 100svh) {
   :root {
-    --scene-h: max(72px, min(clamp(110px, 24vw, 330px), calc(100svh - 600px)));
+    --scene-h: min(clamp(110px, 24vw, 330px), max(0px, calc(100svh - var(--hero-reserve))));
   }
 }
 @media (max-width: 767px) {
   :root {
-    --scene-h: max(72px, min(clamp(110px, 24vw, 330px), calc(100svh - 470px)));
+    --hero-reserve: 470px;
+  }
+}
+
+/* The scene is a size container: its children see its real height, so the switch between ridges
+   and lights-only uses exactly the height the scene got (no separate media-query threshold). */
+.scene {
+  container: scene / size;
+}
+.scene-ridges {
+  display: none;
+}
+@container scene (min-height: 72px) {
+  .scene-ridges {
+    display: block;
+  }
+  .scene-lights {
+    display: none;
   }
 }
 
