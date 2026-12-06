@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useSnow } from '../lib/motion'
 
 /* ---------- Trans-Ili Alatau silhouette (original drawing, viewBox 2400 × 400) ----------
-   The drawing is wider than any screen and is scaled by its height ("slice"), so the peaks are
-   never cropped: wide screens see more of the range, phones see the central massif. */
+   Each copy is scaled by the scene's height ("meet"), so the peaks are never cropped; copies are
+   repeated, mirrored, across wide screens, and phones see the central massif. */
 
 type Pt = [number, number]
 
@@ -28,7 +28,13 @@ const MID: Pt[] = [
   [1900, 236], [1980, 262], [2060, 244], [2140, 270], [2220, 252], [2300, 276], [2400, 262],
 ]
 
-const ridgePath = (pts: Pt[]) => `M0 ${H} L${pts.map(([x, y]) => `${x} ${y}`).join(' L')} L${W} ${H} Z`
+/** Closed ridge shape. Its sides and base lie 4 units outside the viewBox (clipped by the svg), so the
+ *  outline is stroked only along the skyline and neighbouring copies show no vertical seam. */
+const ridgePath = (pts: Pt[]) => {
+  const first = pts[0][1]
+  const last = pts[pts.length - 1][1]
+  return `M-4 ${H + 4} L-4 ${first} L${pts.map(([x, y]) => `${x} ${y}`).join(' L')} L${W + 4} ${last} L${W + 4} ${H + 4} Z`
+}
 
 /** Snow caps on every peak above y = 150; higher peaks carry deeper snow with a jagged lower edge. */
 function snowCaps(pts: Pt[]): string[] {
@@ -98,57 +104,82 @@ const LIGHTS: Light[] = (() => {
   return lights
 })()
 
-function Mountains() {
+/**
+ * One copy of the range, scaled by its height so the peaks are never cropped. Odd copies are
+ * mirrored, so neighbouring copies meet seamlessly (each edge meets its own mirror image).
+ */
+function MountainRange({ mirrored, withLights, gradientId }: { mirrored: boolean; withLights: boolean; gradientId: string }) {
   return (
     <svg
-      className="absolute inset-0 h-full w-full"
+      className="h-full w-auto shrink-0"
       viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMax slice"
+      preserveAspectRatio="xMidYMax meet"
       focusable="false"
     >
       <defs>
-        <linearGradient id="ridge-moonlit" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0.05" stopColor="#2c4a7a" />
           <stop offset="0.6" stopColor="var(--color-ridge-back)" />
         </linearGradient>
       </defs>
-      <path
-        d={ridgePath(BACK)}
-        fill="url(#ridge-moonlit)"
-        stroke="#cfe3f7"
-        strokeOpacity="0.32"
-        strokeWidth="1.3"
-        vectorEffect="non-scaling-stroke"
-      />
-      <g fill="#e8f0f9" opacity="0.86">
-        {snowCaps(BACK).map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-      <path
-        d={ridgePath(MID)}
-        fill="var(--color-ridge-mid)"
-        stroke="#9cd3f5"
-        strokeOpacity="0.14"
-        strokeWidth="1"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path d={FRONT} fill="var(--color-ridge-front)" />
-      <g fill="#f5b544">
-        {LIGHTS.map((l, i) => (
-          <rect
-            key={i}
-            x={l.x.toFixed(1)}
-            y={l.y.toFixed(1)}
-            width={l.w.toFixed(1)}
-            height="3"
-            rx="0.7"
-            opacity={l.o.toFixed(2)}
-            className={l.twinkle ? `light-twinkle light-delay-${l.twinkle}` : undefined}
-          />
-        ))}
+      <g transform={mirrored ? `translate(${W} 0) scale(-1 1)` : undefined}>
+        <path
+          d={ridgePath(BACK)}
+          fill={`url(#${gradientId})`}
+          stroke="#cfe3f7"
+          strokeOpacity="0.32"
+          strokeWidth="1.3"
+          vectorEffect="non-scaling-stroke"
+        />
+        <g fill="#e8f0f9" opacity="0.86">
+          {snowCaps(BACK).map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+        <path
+          d={ridgePath(MID)}
+          fill="var(--color-ridge-mid)"
+          stroke="#9cd3f5"
+          strokeOpacity="0.14"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path d={FRONT} fill="var(--color-ridge-front)" />
+        {withLights && (
+          <g fill="#f5b544">
+            {LIGHTS.map((l, i) => (
+              <rect
+                key={i}
+                x={l.x.toFixed(1)}
+                y={l.y.toFixed(1)}
+                width={l.w.toFixed(1)}
+                height="3"
+                rx="0.7"
+                opacity={l.o.toFixed(2)}
+                className={l.twinkle ? `light-twinkle light-delay-${l.twinkle}` : undefined}
+              />
+            ))}
+          </g>
+        )}
       </g>
     </svg>
+  )
+}
+
+/**
+ * The range is drawn at the scene's height (never cropped, so short screens still show peaks), and
+ * repeated, mirrored, to fill any width: each copy is 6 × the scene height wide, so 7 copies cover
+ * screens up to 42 × the scene height. Only the 3 central copies carry city lights.
+ */
+const COPIES = [-3, -2, -1, 0, 1, 2, 3]
+
+function Mountains() {
+  return (
+    <div className="absolute inset-0 flex justify-center overflow-hidden">
+      {COPIES.map((i) => (
+        <MountainRange key={i} mirrored={i % 2 !== 0} withLights={Math.abs(i) <= 1} gradientId={`ridge-moonlit-${i + 3}`} />
+      ))}
+    </div>
   )
 }
 

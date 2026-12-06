@@ -193,16 +193,25 @@ test.describe('T-31 Mountains stay below the Home hero text (D-4)', () => {
         await settle(page)
         const m = await page.evaluate(() => {
           const ps = document.querySelectorAll('main section')[0].querySelectorAll('p')
-          const svg = document.querySelector('svg[preserveAspectRatio]')!
-          const ridge = svg.querySelector('path')!
+          // Highest visible ridge point over every copy of the range that is on screen
+          const copies = [...document.querySelectorAll('svg[preserveAspectRatio]')].filter((c) => {
+            const r = c.getBoundingClientRect()
+            return r.right > 0 && r.left < window.innerWidth
+          })
+          const ridgeTop = Math.min(
+            ...copies.map((c) => Math.max(c.querySelector('path')!.getBoundingClientRect().top, c.getBoundingClientRect().top)),
+          )
           return {
             heroBottom: ps[ps.length - 1].getBoundingClientRect().bottom,
-            ridgeTop: Math.max(ridge.getBoundingClientRect().top, svg.getBoundingClientRect().top),
-            scene: svg.getBoundingClientRect().height,
+            ridgeTop,
+            scene: copies[0].getBoundingClientRect().height,
           }
         })
         expect(m.ridgeTop - m.heroBottom, `${lang}: ridge ${m.ridgeTop}, hero ends ${m.heroBottom}`).toBeGreaterThanOrEqual(8)
         if (width >= 1366 && height >= 1024) expect(m.scene).toBeGreaterThanOrEqual(300)
+        // Peaks are never cropped: the top of the highest ridge is inside the scene, not cut at its edge
+        const sceneTop = await page.evaluate(() => document.querySelector('svg[preserveAspectRatio]')!.getBoundingClientRect().top)
+        expect(m.ridgeTop - sceneTop, `${lang}: peaks cropped`).toBeGreaterThan(1)
       }
     })
   }
@@ -231,8 +240,13 @@ test.describe('T-32 Footer is the last element; no empty landscape after it (D-5
               if (r.width > 1 && r.height > 1) after++
             }
             const content = document.querySelector('main > div')!.getBoundingClientRect().bottom - 64 // minus pb-16
-            const svg = document.querySelector('svg[preserveAspectRatio]')!
-            const ridge = Math.max(svg.querySelector('path')!.getBoundingClientRect().top, svg.getBoundingClientRect().top)
+            const copies = [...document.querySelectorAll('svg[preserveAspectRatio]')].filter((c) => {
+              const r = c.getBoundingClientRect()
+              return r.right > 0 && r.left < window.innerWidth
+            })
+            const ridge = Math.min(
+              ...copies.map((c) => Math.max(c.querySelector('path')!.getBoundingClientRect().top, c.getBoundingClientRect().top)),
+            )
             return {
               gapBelowFooter: document.documentElement.scrollHeight - (window.scrollY + f.bottom),
               footerBottom: f.bottom,
