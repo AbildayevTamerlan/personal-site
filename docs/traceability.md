@@ -77,7 +77,7 @@ results below are from the run on **2026-12-06** for **v0.2.0** (Chromium, local
 | T-28 | Header menu never wraps; one or two clean rows (D-1) | Browser | tests/e2e/layout.spec.ts | 19 |
 | T-29 | No text halo on amber buttons in any state (D-2) | Browser | tests/e2e/layout.spec.ts | 6 |
 | T-30 | Solid backgrounds on language buttons and chips (D-3) | Browser | tests/e2e/layout.spec.ts | 3 |
-| T-31 | Mountains below the Home hero text, 13 sizes (D-4) | Browser | tests/e2e/layout.spec.ts | 13 |
+| T-31 | Mountains below the Home hero text and peaks not cropped, 13 sizes (D-4) | Browser | tests/e2e/layout.spec.ts | 13 |
 | T-32 | Footer is the last element on every page (D-5) | Browser | tests/e2e/layout.spec.ts | 3 |
 | T-33 | Third-party licences shipped, linked and up to date (review-3) | Browser + script | tests/e2e/site.spec.ts, scripts/gen-licenses.mjs | 3 + 1 |
 | T-34 | `.htaccess` present, < 10 KB, only approved directives (review-4) | Script | scripts/check-dist.mjs | 1 |
@@ -95,5 +95,5 @@ text, T-29, T-30, T-31, T-32) and to pass after it.
 | Owner (CP3 screenshot) | D-1 header menu wraps in kk | Measured one-row / two-row header | `09e4a2d` |
 | Owner (stale screenshot); T-29 | D-2 dark halo on amber buttons (static: stale file; fading: real) | `.no-halo` on self-filled controls | `5b0999f` |
 | Owner | D-3 semi-transparent language buttons (and chips) | Solid background | `296f628` |
-| Owner, iPad Safari | D-4 mountains rise into the hero text on short screens | Scene height capped by the space below the hero | `24d8c8f` |
+| Owner, iPad Safari | D-4 mountains rise into the hero text on short screens | Scene height capped by the space below the hero; ridges scaled by height so peaks stay visible | `24d8c8f`, `7a73703` |
 | Owner | D-5 empty landscape after the footer | Spacer removed, footer last | `7a29c72` |
