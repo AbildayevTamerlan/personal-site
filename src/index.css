@@ -40,7 +40,24 @@
   --color-ridge-mid: #10203f;
   --color-ridge-front: #081329;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --scene-h: clamp(110px, 24vw, 330px);
+}
+
+/* Height of the fixed mountain scene. Width sets the size (up to 330 px), but on short screens
+   (landscape tablets, laptops with scaling) it is also capped by what is left below the Home hero
+   text, so the ridges never rise into it (D-4). svh = the small viewport height, which does not jump
+   when mobile toolbars hide; vh is the fallback. 600 / 470 px = header + hero text, measured. */
+:root {
+  --scene-h: max(72px, min(clamp(110px, 24vw, 330px), calc(100vh - 600px)));
+}
+@supports (height: 100svh) {
+  :root {
+    --scene-h: max(72px, min(clamp(110px, 24vw, 330px), calc(100svh - 600px)));
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    --scene-h: max(72px, min(clamp(110px, 24vw, 330px), calc(100svh - 470px)));
+  }
 }
 
 @layer base {

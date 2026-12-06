@@ -173,3 +173,37 @@ test.describe('T-30 Solid backgrounds on the language buttons and chips (D-3)', 
     })
   }
 })
+
+/**
+ * T-31 (D-4) On the first screen of Home, the highest visible ridge point stays below the hero
+ * text, on phones, portrait and landscape tablets and laptops (1536×730 = 1920 px at 125 %).
+ * Tall screens still get the full-size mountains.
+ */
+const HERO_SIZES: [number, number][] = [
+  [360, 640], [390, 844], [768, 1024], [820, 1180], [834, 1194], [1024, 768], [1024, 1366],
+  [1180, 820], [1366, 1024], [1280, 720], [1536, 730], [1440, 900], [1920, 1080],
+]
+test.describe('T-31 Mountains stay below the Home hero text (D-4)', () => {
+  test.use({ reducedMotion: 'reduce' })
+  for (const [width, height] of HERO_SIZES) {
+    test(`${width}×${height} — kk, ru, en`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      for (const lang of LANGS) {
+        await open(page, lang)
+        await settle(page)
+        const m = await page.evaluate(() => {
+          const ps = document.querySelectorAll('main section')[0].querySelectorAll('p')
+          const svg = document.querySelector('svg[preserveAspectRatio]')!
+          const ridge = svg.querySelector('path')!
+          return {
+            heroBottom: ps[ps.length - 1].getBoundingClientRect().bottom,
+            ridgeTop: Math.max(ridge.getBoundingClientRect().top, svg.getBoundingClientRect().top),
+            scene: svg.getBoundingClientRect().height,
+          }
+        })
+        expect(m.ridgeTop - m.heroBottom, `${lang}: ridge ${m.ridgeTop}, hero ends ${m.heroBottom}`).toBeGreaterThanOrEqual(8)
+        if (width >= 1366 && height >= 1024) expect(m.scene).toBeGreaterThanOrEqual(300)
+      }
+    })
+  }
+})
